@@ -39,10 +39,14 @@ Settings (tmnt.ini next to eboot.bin)
  Edit the file on the PS5 (FTP/ps5upload) and restart the title.
 
 Known limits
- - The extra columns are real level data. Where the game never loaded any
-   (left of the start of a scene, at the end of a level, some boss rooms),
-   the extra columns are black, like the edge of a level. Gameplay, camera and
-   enemy logic are unchanged; you simply see more of the scene.
+ - v1.0.0 is a background-only wide mode. The extra columns are real level
+   data, but the game's own playfield is still the original 256 pixels: the
+   player, enemies and camera follow are unchanged, and thrown enemies are cut
+   off at the original screen edge. A true wide-playfield patch is the next
+   milestone.
+ - Where the game never loaded any extra columns (left of the start of a scene,
+   at the end of a level, some boss rooms), the extra columns are black, like
+   the edge of a level.
  - Title, cutscenes and scene cards are 4:3.
  - The 4K picture is a nearest-neighbour upscale of the SNES 224-line image,
    not redrawn 4K art.

@@ -3,6 +3,11 @@
 First public release of the PlayStation 5 port of *Teenage Mutant Ninja Turtles IV:
 Turtles in Time* (SNES, USA).
 
+> **Note:** v1.0.0 widens the *picture* only. The game's own 256-pixel playfield
+> still holds the player, enemies and thrown-object logic, so characters and
+> thrown enemies do not use the extra background columns. Extending the gameplay
+> to the full width is the next milestone.
+
 ## What you get
 
 - Native PS5 homebrew title **PPSA99452**, 3840x2160 at 60 fps.

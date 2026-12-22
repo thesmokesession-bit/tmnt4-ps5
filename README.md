@@ -49,10 +49,15 @@ camera at pixel 272).*
 
 ## Known limits
 
+- **v1.0.0 is a background-only wide mode.** The SNES PPU draws real extra
+  level columns, but the game's own logic still uses its original 256-pixel
+  playfield: the player, enemies, camera follow and thrown-object culling are
+  unchanged. Characters cannot move or fight in the extra columns and a
+  thrown enemy is cut off at the original screen edge. Widening the game's
+  screen bounds, camera follow and off-screen checks is the next milestone.
 - The extra columns are limited to data the game has streamed. Left of a
   scene's start, at the edge of a level, and in some boss rooms the extra
-  columns are black, like the edge of a level. The camera and gameplay are
-  unchanged.
+  columns are black, like the edge of a level.
 - Title, cutscenes and scene cards are 4:3 by design.
 - The 4K picture is a nearest-neighbour upscale of the 224-line SNES image,
   not redrawn 4K art.

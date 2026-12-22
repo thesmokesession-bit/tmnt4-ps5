@@ -46,7 +46,11 @@ start of a scene from widening the picture before the scene is ready.
 - Title, cutscenes and scene cards stay 4:3. The wide mode is only enabled in
   scenes.
 - Gameplay, camera, population and spawn logic are untouched: the game simply
-  shows more of the level it has already loaded.
+  shows more of the level it has already loaded. In particular, the player's
+  actor and all enemies still live in the game's original 256-pixel screen
+  coordinate space, which the game clamps to about 24..232. The extra columns
+  are therefore background-only in v1.0.0; extending the gameplay to them
+  means widening the game's own bounds and camera-follow logic.
 
 ## Aspect options
 

@@ -1,0 +1,27 @@
+# Build outputs
+build/
+build-ps5/
+dist/
+upload/
+*.o
+*.elf
+*.bin
+
+# Release artifacts (built locally, uploaded to GitHub Releases)
+/releases/
+
+# Local test material (never commit ROMs, saves, logs or captures)
+/rom/
+*.sfc
+*.smc
+*.zip
+*.log
+*.ppm
+*.state
+*.srm
+
+*.ppm
+*.bmp
+ps5/shots/
+
+.DS_Store

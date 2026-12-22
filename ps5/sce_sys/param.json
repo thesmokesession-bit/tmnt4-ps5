@@ -8,7 +8,7 @@
   "conceptId": "99452",
   "contentBadgeType": 1,
   "contentId": "UP0000-PPSA99452_00-TMNTPS5WIDE00000",
-  "contentVersion": "01.000.000",
+  "contentVersion": "01.010.000",
   "downloadDataSize": 256,
   "gameIntent": {
     "permittedIntents": [ { "intentType": "launchActivity" } ]
@@ -18,7 +18,7 @@
     "defaultLanguage": "en-US",
     "en-US": { "titleName": "Teenage Mutant Ninja Turtles IV: Turtles in Time" }
   },
-  "masterVersion": "01.00",
+  "masterVersion": "01.01",
   "pubtools": {
     "creationDate": "2026-12-22 00:00:00",
     "loudnessSnd0": "-28.00",

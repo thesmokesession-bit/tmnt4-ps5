@@ -29,7 +29,7 @@ if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$current_flags" ]; then
 fi
 echo "== compiling"
 srcs=$(ls "$workspace"/src/snes/*.c)
-srcs="$srcs $workspace/src/tmnt.c $workspace/src/main_ps5.c"
+srcs="$srcs $workspace/src/tmnt.c $workspace/src/wideplay.c $workspace/src/main_ps5.c"
 srcs="$srcs $port/ps5-posix.c $port/ps5-libc.c $port/ps5_support.c"
 srcs="$srcs $port/vk_present.c $port/ps5-vk.c"
 objs=()

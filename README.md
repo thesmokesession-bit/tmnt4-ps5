@@ -1,37 +1,57 @@
 # Teenage Mutant Ninja Turtles IV: Turtles in Time — PS5
 
 A native PS5 homebrew port of the SNES beat-'em-up. It runs at **3840x2160,
-60 fps** and uses **true 16:9** while a scene is played: the extra columns are
-real background from the game's own 64-tile-wide tilemaps, not a stretched
-4:3 picture. Title, cutscenes and scene cards stay 4:3.
+60 fps**. In a scene the playfield itself is widened to fill the picture: the
+game's player bounds, enemy spawns, culling, thrown objects and sprite builder
+all use the extra columns, and the SNES PPU draws those columns from the
+game's own 64-tile-wide tilemaps. It is not a stretched 4:3 picture. Title,
+cutscenes and scene cards stay 4:3.
 
-The repository contains no game code, graphics, audio or ROM. The title is a
-PS5 port of the SNES core plus a front-end; you put your own USA ROM in the
-title's `rom/` folder.
+The repository contains no game code, audio or ROM data. The title is a PS5
+port of the SNES core plus a front-end; you put your own USA ROM in the title's
+`rom/` folder.
 
 ![4:3 original, 16:9 with the original SNES pixel shape, 16:9 with square pixels](docs/aspect-comparison.png)
 
-*Left: original 4:3. Middle: the default, 340x224 with the original 7:6 SNES
-pixel shape. Right: 398x224 square pixels, selectable with `SquarePixels = 1`.
-Both 16:9 pictures fill the screen; the right one shows more background but
-makes the same art about 14% narrower. More in [docs/GAME-NOTES.md](docs/GAME-NOTES.md).*
+*The three geometry options. Left: original 4:3. Middle: the default
+340x224 with the original 7:6 SNES pixel shape. Right: 398x224 square pixels,
+selectable with `SquarePixels = 1`. Both 16:9 pictures fill the screen; the
+right one shows more background but makes the same art about 14% narrower.
+More in [docs/GAME-NOTES.md](docs/GAME-NOTES.md).*
 
-![A widescreen frame written by the PS5 build](docs/screenshot-wide-340.png)
+![A 340x224 wide-playfield frame written by the PS5 title](docs/screenshot-wide-340.png)
 
-*Actual 340x224 frame written by the PS5 title during its autotest (scene 1,
-camera at pixel 272).*
+*Actual 340x224 frame written by the PS5 title during its autotest (scene 1).
+The player, enemies and the action use the widened playable area; this is not
+extra background with the old 256-pixel game inside it.*
+
+![A 398x224 square-pixel frame](docs/screenshot-wide-398.png)
+
+*The 398x224 square-pixel option (71 extra pixels each side) from the PS5
+autotest.*
+
+![Two players in the wide playfield](docs/screenshot-2p-398.png)
+
+*Two players after joining in play (host harness, 398x224). Both players and
+the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.0.0**. Source:
+- Title ID **PPSA99452**, version **1.1.0**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.0.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.0.0).
-  [Release notes](docs/release-notes-v1.0.0.md).
-- Tested on a PS5 on firmware 13.60 (ps5upload helper 13.1.40): the title
-  selected a 3840x2160 display mode, paced at **60.00 fps**, and reached a
-  widescreen scene with a 340x224 frame and the camera at 272. The log and
-  frame are in this repository's history / release notes.
-- The in-game auto test (`AutoTest = 1` in `tmnt.ini`) drives player 1 through
+  Release: [v1.1.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.0).
+  [Release notes](docs/release-notes-v1.1.0.md).
+- Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): with
+  the built-in AutoTest the title selected a 3840x2160 display mode, paced at
+  **60.00 fps**, reached scene 1 at both **340x224** and **398x224**, and wrote
+  the two wide frames shown above. The logs and captures are in the release
+  notes / history.
+- The same patch set was exercised in a portable host harness at both widths:
+  player movement into the left and right extra areas, the sprite builder's
+  right overflow, a two-player in-game join and both players in the wide
+  frame, and a load of scene index 9's two-way room. The PS5 AutoTest itself
+  covers player 1 only.
+- The in-game AutoTest (`AutoTest = 1` in `tmnt.ini`) drives player 1 through
   the menus into scene 1, writes `autotest_wide.ppm` and `autotest_4x3.ppm`
   and then returns the pad. It is only a development test aid.
 
@@ -39,25 +59,33 @@ camera at pixel 272).*
 
 - 3840x2160 at 60 fps, nearest-neighbour, via PS5 Vulkan/RADV and a CPU SNES
   frame.
-- True 16:9 in scenes: +42 columns each side by default (340x224), or +71 each
-  side with square pixels (398x224). 4:3 is selectable (`Widescreen = 0`).
-- Two players: the second controller joins with Start. Controllers come from
-  SDL2; the PS5 media remote is filtered out.
+- True wide gameplay in scenes: +42 columns each side by default (340x224), or
+  +71 each side with square pixels (398x224). 4:3 is selectable
+  (`Widescreen = 0`).
+- The wide-playfield patch is applied to your own ROM in memory at load time.
+  The game's camera keeps its original on-screen follow point, the player's
+  walls and the enemy range extend by the extra width, the sprite builder
+  keeps X from `-(N+16)` to `255+N`, and the off-screen cull, spawn, park and
+  thrown-object checks use the wider screen.
+- Two players: press Start on a second controller in play, choose a turtle,
+  then press Start again. Controllers come from SDL2; the PS5 media remote is
+  filtered out.
 - SNES audio through SDL2 (48 kHz stereo), volume setting in `tmnt.ini`.
 - No game data in the repository or the release; the USA ROM is read from
   `rom/tmnt4.sfc` at launch (`.smc` with a 512-byte header is accepted).
 
 ## Known limits
 
-- **v1.0.0 is a background-only wide mode.** The SNES PPU draws real extra
-  level columns, but the game's own logic still uses its original 256-pixel
-  playfield: the player, enemies, camera follow and thrown-object culling are
-  unchanged. Characters cannot move or fight in the extra columns and a
-  thrown enemy is cut off at the original screen edge. Widening the game's
-  screen bounds, camera follow and off-screen checks is the next milestone.
-- The extra columns are limited to data the game has streamed. Left of a
-  scene's start, at the edge of a level, and in some boss rooms the extra
-  columns are black, like the edge of a level.
+- The left extra columns are limited to columns the game has loaded since the
+  scene start. At the very start of a scene, and in locked boss rooms, the
+  extra strip can be black, like the edge of a level. The right strip is
+  masked while the scene-end camera lock is active to avoid showing junk
+  beyond the level.
+- The game's fixed boss scripts are untouched. Some boss rooms may not let a
+  boss reach a player standing in the extra strip; the background there stays
+  masked as above.
+- The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
+  so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.
 - The 4K picture is a nearest-neighbour upscale of the 224-line SNES image,
   not redrawn 4K art.
@@ -66,6 +94,10 @@ camera at pixel 272).*
   personal copy but cannot be published because it would contain game code.
 - The game's own slowdown is left as on the SNES; this port does not overclock
   the CPU.
+- The automated console test covers player 1 and scene 1. The full campaign,
+  every boss room and two-player play on the console are not automated; the
+  two-player join and the stage-9 two-way room were checked in the host
+  harness.
 
 ## Installation
 
@@ -87,10 +119,13 @@ kstuff and ShadowMountPlus). No game file is ever shipped.
 
 | Key | Meaning |
 |---|---|
-| `Widescreen` | 1 = true 16:9 in scenes; 0 = original 4:3 |
+| `Widescreen` | 1 = true wide gameplay in scenes; 0 = original 4:3 with no patches |
 | `SquarePixels` | 0 = 340x224 with original SNES pixel shape; 1 = 398x224 square pixels |
 | `Volume` | 0–100 |
 | `AutoTest` | 1 = development input sequence; leave 0 |
+
+Changing the width requires restarting the title so the ROM is patched for the
+chosen N.
 
 ## Build from source
 
@@ -108,9 +143,10 @@ or compiled. To test on a console, add your ROM under `dist/PPSA99452/rom/`
 and deploy the folder with ps5upload/FTP, then register the folder title.
 
 The engine in `src/snes/` is portable C (LakeSnes). `src/tmnt.c` has the game
-state/widescreen logic and `src/main_ps5.c` is the PS5 front-end
-(SDL audio/controllers + Vulkan presenter). `ps5/` is the console platform
-layer, adapted from the Super Mario World PS5 port.
+state/widescreen decisions, `src/wideplay.c` the load-time wide-playfield
+patches and `src/main_ps5.c` the PS5 front-end (SDL audio/controllers + Vulkan
+presenter). `ps5/` is the console platform layer, adapted from the Super Mario
+World PS5 port.
 
 ## Credits
 
@@ -119,6 +155,8 @@ layer, adapted from the Super Mario World PS5 port.
   from watching the game. No code from it is included: his repository has no
   licence. Thanks, T-Man.
 - **Yoshifanatic** — [TMNT IV Turtles in Time SNES Disassembly](https://github.com/Yoshifanatic1/TMNT-IV---Turtles-In-Time-SNES-Disassembly).
+- The wide-playfield patch set in `src/wideplay.c` was developed from a static
+  65816 analysis supplied for this port.
 - **angelo_wf and contributors** — [LakeSnes](https://github.com/angelo-wf/LakeSnes) (MIT).
 - The PS5 platform layer is adapted from the author's
   [Super Mario World PS5 port](https://github.com/thesmokesession-bit/smw-ps5),

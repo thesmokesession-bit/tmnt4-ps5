@@ -19,6 +19,7 @@
 #include "snes.h"
 #include "ppu.h"
 #include "tmnt.h"
+#include "wideplay.h"
 #include "vk_present.h"
 
 #define APP_DIR "/app0"
@@ -374,6 +375,16 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  const int wide_extra = wide_want();
+  if(wide_extra > 0) {
+    if(!tmnt_wideplay_apply(rom, romLen, wide_extra)) {
+      fprintf(stderr, "%s wide-playfield patches could not be applied to this ROM\n", kLog);
+      return 1;
+    }
+    fprintf(stderr, "%s wide gameplay: %d extra pixels each side (%dx224)\n",
+            kLog, wide_extra, 256 + 2 * wide_extra);
+  }
+
   g_snes = snes_init();
   if(!g_snes || !snes_loadRom(g_snes, rom, romLen)) {
     fprintf(stderr, "%s snes_loadRom failed\n", kLog);
@@ -405,7 +416,7 @@ int main(int argc, char **argv) {
   audio_open();
   pads_open_all();
 
-  const int want = wide_want();
+  const int want = wide_extra;
   fprintf(stderr, "%s widescreen wants %d extra columns each side (%dx224)\n",
           kLog, want, 256 + 2 * want);
 

@@ -19,8 +19,14 @@ accepted and removed by the title.
 | `$0072` | turtle-select step; 5 = waiting for the choice |
 | `$003A` | 16-bit frame counter |
 | `$0082` | scene 0-9, 10 = Splinter's lair |
+| `$17A4` | camera X (16-bit) used by the wide patch |
+| `$1846` | camera X at the start of the scene; bounds the loaded left extra |
+| `$1824` | scene scroll flags; bit `$40` = camera locked at the scene end |
+| `$184C` / `$184E` | wide patch's biased copies of P1 / P2 X (X + N) |
 | `$1AA2` | player 1 health; the autotest keeps it at 0x10 |
 | `$091A` + n*`$70` | object health |
+| `$0408` / `$0478` | P1 / P2 object screen X |
+| `$08D0`-`$0C50` | enemy slots (stride `$70`); +`$08` X, +`$16` state, +`$30` bit 15 off-screen |
 
 A scene is treated as being played when mode is 6, transition is 0 and the two
 have been true for 8 frames. The 8 frames keep the camera/VRAM change at the
@@ -35,22 +41,32 @@ start of a scene from widening the picture before the scene is ready.
 - The PPU in `src/snes/ppu.c` draws the usual 256 columns and can also draw
   up to `PPU_WIDE_MAX` (96) columns on each side from the same tilemaps. This
   is extra game picture, not a stretch.
-- `src/tmnt.c` watches the main layer's horizontal scroll (the camera) and
-  keeps a trusted world interval: at a scene start or a camera jump it trusts
-  `[camera, camera + 256 + 88]`, growing as the camera moves, never wider than
-  512 pixels. Columns outside that interval are drawn black, like the edge of
-  a level.
-- Sprite pixels that fall into the extra columns are collected separately so
-  the wider picture also shows sprites at its sides. The extra area is drawn
-  without the hardware's 32-sprite/34-sliver limits.
 - Title, cutscenes and scene cards stay 4:3. The wide mode is only enabled in
   scenes.
-- Gameplay, camera, population and spawn logic are untouched: the game simply
-  shows more of the level it has already loaded. In particular, the player's
-  actor and all enemies still live in the game's original 256-pixel screen
-  coordinate space, which the game clamps to about 24..232. The extra columns
-  are therefore background-only in v1.0.0; extending the gameplay to them
-  means widening the game's own bounds and camera-follow logic.
+- **The playfield is widened too.** `src/wideplay.c` applies a byte patch set
+  to the user's ROM image in memory before the SNES core loads it. The game's
+  own 256-pixel limits are extended by N pixels each side; no game code is in
+  this repository. The patch set is specific to the supported USA ROM and is
+  built for N=42 (340x224) and N=71 (398x224).
+  - The game's player X is copied as X+N into `$184C`/`$184E`; the camera
+    reads those biased copies, so its follow point stays where it was on
+    screen. The player's right walls move out by N; its left wall is dynamic
+    (24 minus the columns loaded since `$1846`). The `$1000` signed-box camera
+    is widened too.
+  - The sprite builder accepts piece X from `-(N+16)` to `255+N` and sets X9
+    for both the negative and the over-255 side. The shared off-screen cull
+    and its inline state copies, the spawn trigger, the knocked-victim park
+    clamp, the on-screen tests and the enemy edge/turn/range checks all use
+    the wider window.
+  - Scene index 9's two-way room has its own biased player reads and widened
+    thresholds.
+  - The left extra is limited to `clamp(camera - scene start, 0, N)`; the PPU
+    masks the same columns using `$17A4` and `$1846`. While the scene-end
+    camera lock (`$1824` bit `$40`) is active the right extra strip is masked
+    rather than showing unbacked columns. Boss scripts themselves are left
+    untouched.
+- A 32x32 HUD/effects layer (BG3) wraps every 256 pixels and can therefore
+  repeat in the extra strips. This is a known cosmetic limit.
 
 ## Aspect options
 

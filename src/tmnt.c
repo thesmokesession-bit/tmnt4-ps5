@@ -60,12 +60,24 @@ void tmnt_wide_before_frame(TmntWide* w, int want) {
   if(want > PPU_WIDE_MAX) want = PPU_WIDE_MAX;
   w->activeExtra = play ? want : 0;
 
-  /* Only ask the PPU for the extra columns when they are really wanted. */
+  /* Only ask the PPU for the extra columns when they are really wanted.
+   *
+   * The game-side wide patch ($05F8A0) limits the left extra to the columns
+   * loaded since the scene start (camera $17A4 minus scene start $1846).  The
+   * picture uses the same limit so the player cannot walk onto unloaded
+   * columns.  The right side is backed by the game's 384-pixel stream lead,
+   * except while the scene-end camera lock ($1824 bit $40) is set: there the
+   * right strip beyond the level is masked rather than risking junk. */
   if(w->activeExtra > 0) {
-    int clipL = w->worldLo - cam;
-    int clipR = w->worldHi - cam;
-    if(clipL > 0) clipL = 0;
-    if(clipR < 256) clipR = 256;
+    const uint8_t *ram = w->snes->ram;
+    int gameCam = ram[0x17A4] | (ram[0x17A5] << 8);
+    int sceneStart = ram[0x1846] | (ram[0x1847] << 8);
+    int leftAvail = gameCam - sceneStart;
+    if(leftAvail < 0) leftAvail = 0;
+    if(leftAvail > want) leftAvail = want;
+    int clipL = -leftAvail;
+    int clipR = 256 + want;
+    if(ram[0x1824] & 0x40) clipR = 256;
     ppu->wideClipL = clipL;
     ppu->wideClipR = clipR;
     ppu->wideExtra = want;

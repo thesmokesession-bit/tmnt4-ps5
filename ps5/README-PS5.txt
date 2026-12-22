@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.1.0
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.1.1
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -6,7 +6,7 @@ to eboot.bin. The title reads it when it starts.
 
 What it does
  - True widescreen gameplay while a scene is being played. The game's player
-   bounds, enemy spawns, culling, thrown objects and sprite builder use the
+   bounds, enemy movement checks, thrown objects and sprite builder use the
    extra columns, which are drawn from the level the game has already loaded.
    Title, cutscenes and scene cards stay 4:3.
  - 3840x2160 at 60 Hz, nearest-neighbour, through Vulkan/RADV.
@@ -45,7 +45,12 @@ Settings (tmnt.ini next to eboot.bin)
 Known limits
  - The left extra columns are limited to columns the game has loaded since the
    scene start. Extra strips can be black at the start of a scene and in locked
-   boss rooms; the right strip is masked while the scene-end camera lock is on.
+   boss rooms; the left side fills once the camera advances into the stage, and
+   the right strip is masked while the scene-end camera lock is on.
+ - The game's original off-screen cull, spawn trigger and knocked-victim clamp
+   are kept (widening them could leave a wave waiting and lock the camera).
+   Enemies can therefore appear a little inside the right edge at the widest
+   setting.
  - Boss scripts themselves are untouched. Some bosses may not reach a player
    standing in the extra strip.
  - The HUD/effects layer is a 32x32 tilemap that wraps every 256 pixels, so it
@@ -59,7 +64,7 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.1.0)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.1.1)
  - sce_sys/icon0.png    home-screen icon
  - sce_module/libc.prx  PS5 runtime
  - rom/README.txt       where to put your ROM

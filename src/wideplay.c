@@ -8,10 +8,13 @@
 /* True wide-playfield patch set for TMNT IV (USA), from the reverse-engineering
  * notes supplied for this port.  The game's camera and its original 256-pixel
  * window stay centred.  Player X is copied as X+N into $184C/$184E for the
- * camera checks, the player walls are moved out by N, the object cull/spawn/
- * park checks and the sprite builder accept the wider range, and the left
- * extra is limited to the columns the game has actually loaded since the
- * scene start ($1846).  Boss scripts are untouched.
+ * camera checks, the player walls are moved out by N, and the sprite builder
+ * and on-screen/enemy edge checks accept the wider range.  The game's original
+ * off-screen cull, spawn trigger and knocked-victim clamp are kept: widening
+ * those can leave an enemy wave waiting outside the camera lock (this caused
+ * a stage-1 camera lock by the pizza box in 1.1.0).  The left extra is limited
+ * to the columns the game has actually loaded since the scene start ($1846).
+ * Boss scripts are untouched.
  *
  * These are byte patches and small code blocks applied to the user's own ROM
  * image in memory at load time.  No game code or data is shipped here.  Only
@@ -213,20 +216,14 @@ bool tmnt_wideplay_apply(uint8_t *rom, int len, int extra) {
   for(size_t i = 0; i < sizeof kRoom9Reads / sizeof kRoom9Reads[0]; i++)
     if(!biasread(rom,len,4,kRoom9Reads[i],"stage 9 player-X read")) return false;
 
-  /* Shared off-screen cull: X + $40 >= $180, and its inline state copies. */
-  static const int kCull[] = {
-    0x181B9, 0x186A2, 0x1CE04, 0x1CFD0, 0x1D0F6, 0x1D4AA, 0x20195, 0x291C6, 0x2EF81
-  };
-  for(size_t i = 0; i < sizeof kCull / sizeof kCull[0]; i++) {
-    if(!addfile(rom,len,kCull[i],0x0040,e,"off-screen cull margin")) return false;
-    if(!addfile(rom,len,kCull[i]+3,0x0180,2*e,"off-screen cull window")) return false;
-  }
-  /* Spawn trigger, knocked-victim park clamp, on-screen tests. */
-  if(!addfile(rom,len,0x18C56,0x0120,e,"spawn trigger")) return false;
-  if(!addfile(rom,len,0x201DD,0x0020,e,"park margin")) return false;
-  if(!addfile(rom,len,0x201E0,0x0140,2*e,"park window")) return false;
-  if(!addfile(rom,len,0x201EA,0x0120,e,"park right X")) return false;
-  if(!addfile(rom,len,0x201F0,0xFFE0,-e,"park left X")) return false;
+  /* The shared off-screen cull, the enemy spawn trigger and the knocked-
+   * victim park clamp are deliberately left as the game ships them.  Widening
+   * those three can leave a wave enemy alive outside the camera lock: the
+   * game then waits forever for that enemy and cannot scroll.  In stage 1
+   * this showed up by the pizza box.  The visible fix for thrown enemies comes
+   * from the wider sprite builder and player bounds; the original 64-pixel
+   * cull is already outside the 340x224 picture. */
+  /* On-screen tests (used for hits, sounds and effects). */
   if(!addfile(rom,len,0x0669A,0x0020,e,"on-screen margin")) return false;
   if(!addfile(rom,len,0x0669D,0x0140,2*e,"on-screen window")) return false;
   if(!addfile(rom,len,0x1F3F7,0x0020,e,"on-screen margin")) return false;

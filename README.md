@@ -2,9 +2,9 @@
 
 A native PS5 homebrew port of the SNES beat-'em-up. It runs at **3840x2160,
 60 fps**. In a scene the playfield itself is widened to fill the picture: the
-game's player bounds, enemy spawns, culling, thrown objects and sprite builder
-all use the extra columns, and the SNES PPU draws those columns from the
-game's own 64-tile-wide tilemaps. It is not a stretched 4:3 picture. Title,
+game's player bounds, enemy movement checks, thrown objects and sprite builder
+use the extra columns, and the SNES PPU draws those columns from the game's
+own 64-tile-wide tilemaps. It is not a stretched 4:3 picture. Title,
 cutscenes and scene cards stay 4:3.
 
 The repository contains no game code, audio or ROM data. The title is a PS5
@@ -37,20 +37,22 @@ the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.1.0**. Source:
+- Title ID **PPSA99452**, version **1.1.1**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.1.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.0).
-  [Release notes](docs/release-notes-v1.1.0.md).
-- Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): with
-  the built-in AutoTest the title selected a 3840x2160 display mode, paced at
-  **60.00 fps**, reached scene 1 at both **340x224** and **398x224**, and wrote
-  the two wide frames shown above. The logs and captures are in the release
-  notes / history.
-- The same patch set was exercised in a portable host harness at both widths:
-  player movement into the left and right extra areas, the sprite builder's
-  right overflow, a two-player in-game join and both players in the wide
-  frame, and a load of scene index 9's two-way room. The PS5 AutoTest itself
-  covers player 1 only.
+  Release: [v1.1.1](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.1).
+  [Release notes](docs/release-notes-v1.1.1.md).
+- Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
+  final **v1.1.1** build selected a 3840x2160 display mode, paced at
+  **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
+  QA build with the fight bot extended from 1,400 to 7,000 frames reached
+  camera 969 on the PS5 (the old stop was 846), then the scene ended; the
+  shipped title keeps the normal 1,400-frame AutoTest. Logs and captures are
+  in the release notes / history.
+- The v1.1.1 camera-lock fix was first found in the host harness (camera 969
+  with the fight bot at both widths). Earlier host work also covered player
+  movement into both extra areas, the sprite builder's right overflow, a
+  two-player in-game join and both players in the wide frame, and scene index
+  9's two-way room. The PS5 AutoTest itself covers player 1 only.
 - The in-game AutoTest (`AutoTest = 1` in `tmnt.ini`) drives player 1 through
   the menus into scene 1, writes `autotest_wide.ppm` and `autotest_4x3.ppm`
   and then returns the pad. It is only a development test aid.
@@ -64,9 +66,11 @@ the enemies are rendered across the wide playfield.*
   (`Widescreen = 0`).
 - The wide-playfield patch is applied to your own ROM in memory at load time.
   The game's camera keeps its original on-screen follow point, the player's
-  walls and the enemy range extend by the extra width, the sprite builder
-  keeps X from `-(N+16)` to `255+N`, and the off-screen cull, spawn, park and
-  thrown-object checks use the wider screen.
+  walls and the enemy range extend by the extra width, and the sprite builder
+  and on-screen checks use the wider screen. The game's original off-screen
+  cull, spawn trigger and knocked-victim clamp are kept, because widening
+  those can leave an enemy wave waiting beyond the camera lock (the 1.1.0
+  stage-1 pizza-box lock).
 - Two players: press Start on a second controller in play, choose a turtle,
   then press Start again. Controllers come from SDL2; the PS5 media remote is
   filtered out.
@@ -78,9 +82,15 @@ the enemies are rendered across the wide playfield.*
 
 - The left extra columns are limited to columns the game has loaded since the
   scene start. At the very start of a scene, and in locked boss rooms, the
-  extra strip can be black, like the edge of a level. The right strip is
-  masked while the scene-end camera lock is active to avoid showing junk
-  beyond the level.
+  extra strip can be black, like the edge of a level; the left side fills in
+  once the camera has advanced into the stage. The right strip is masked
+  while the scene-end camera lock is active to avoid showing junk beyond the
+  level.
+- Enemies still spawn at the game's original 288-pixel point; at the widest
+  setting that can be a short distance inside the picture at the right edge
+  instead of hidden off-screen. Keeping the original spawn/cull behavior is
+  deliberate: a wider cull could leave a wave object alive after it drifted
+  out of range and lock the camera.
 - The game's fixed boss scripts are untouched. Some boss rooms may not let a
   boss reach a player standing in the extra strip; the background there stays
   masked as above.

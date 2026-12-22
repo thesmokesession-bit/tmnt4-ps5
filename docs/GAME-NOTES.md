@@ -54,10 +54,14 @@ start of a scene from widening the picture before the scene is ready.
     (24 minus the columns loaded since `$1846`). The `$1000` signed-box camera
     is widened too.
   - The sprite builder accepts piece X from `-(N+16)` to `255+N` and sets X9
-    for both the negative and the over-255 side. The shared off-screen cull
-    and its inline state copies, the spawn trigger, the knocked-victim park
-    clamp, the on-screen tests and the enemy edge/turn/range checks all use
-    the wider window.
+    for both the negative and the over-255 side. The on-screen tests and the
+    enemy edge/turn/range checks use the wider window. The shared off-screen
+    cull and its inline copies, the spawn trigger and the knocked-victim park
+    clamp are left at the game's original values: widening them can leave a
+    wave object alive beyond the camera lock, and the game then waits forever
+    (v1.1.0 hit this in stage 1 by the pizza box). With the original cull the
+    64-pixel margin is already outside the 340x224 picture; at 398x224 a
+    thrown enemy can vanish at the last few pixels of the right edge.
   - Scene index 9's two-way room has its own biased player reads and widened
     thresholds.
   - The left extra is limited to `clamp(camera - scene start, 0, N)`; the PPU

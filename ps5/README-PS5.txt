@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.1.2
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.1.3
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -16,7 +16,8 @@ What it does
    SquarePixels = 1 in tmnt.ini for 398x224 (square pixels, more background).
  - 60 fps game cadence. The game's own slowdown is left as on the SNES.
  - PS5 home-screen tile and selection/launch backgrounds from the supplied
-   title art.
+   title art. The launch background is dismissed once the first game frame is
+   presented.
 
 What you need
  - A PS5 with a homebrew loader, kstuff and ShadowMountPlus (or an equivalent
@@ -66,7 +67,7 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.1.2)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.1.3)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)

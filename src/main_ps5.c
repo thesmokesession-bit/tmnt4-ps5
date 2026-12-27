@@ -428,6 +428,7 @@ int main(int argc, char **argv) {
   uint32_t logFrames = 0, logStart = SDL_GetTicks();
   int lastWidth = -1;
   bool running = true;
+  bool splashHidden = false;
 
   while(running) {
     SDL_Event ev;
@@ -489,6 +490,15 @@ int main(int argc, char **argv) {
       lastWidth = width;
     }
     int r = tmnt_vk_present_frame(&vk, pixels, width, height, pitch, aspect);
+    if(!splashHidden && r == 0) {
+      /* A launch background (pic1.dds) stays in the shell's splash layer until
+       * the title hides it.  With the art now present, not doing this leaves
+       * the picture over the running game (audio still plays). */
+      extern int sceSystemServiceHideSplashScreen(void);
+      int sr = sceSystemServiceHideSplashScreen();
+      splashHidden = true;
+      fprintf(stderr, "%s launch picture hidden (0x%x)\n", kLog, (unsigned)sr);
+    }
     if(r != 0 && r != -2) {
       fprintf(stderr, "%s Vulkan present failed: %d (last %u)\n", kLog, r, vk.last_result);
     }

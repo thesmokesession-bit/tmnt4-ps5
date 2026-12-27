@@ -46,14 +46,20 @@ the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.1.2**. Source:
+- Title ID **PPSA99452**, version **1.1.3**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.1.2](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.2).
-  [Release notes](docs/release-notes-v1.1.2.md).
+  Release: [v1.1.3](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.3).
+  [Release notes](docs/release-notes-v1.1.3.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
   10.0.0.213 (previously v1.0.0), keeping the ROM and settings.
+- v1.1.3 fixes a launch-screen overlay introduced by the v1.1.2 art: the PS5
+  shell keeps its launch background (`pic1.dds`) over the running game until
+  the title calls `sceSystemServiceHideSplashScreen()`. The title now hides it
+  once the first frame is presented. v1.1.3 was installed and launched on the
+  PS5 at 10.0.0.213; its log reports `launch picture hidden (0x0)` and the title
+  continues presenting at 60 fps.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

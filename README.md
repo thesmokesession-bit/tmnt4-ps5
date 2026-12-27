@@ -11,6 +11,15 @@ The repository contains no game code, audio or ROM data. The title is a PS5
 port of the SNES core plus a front-end; you put your own USA ROM in the title's
 `rom/` folder.
 
+<p>
+  <img src="ps5/sce_sys/icon0.png" width="220" alt="PS5 home-screen tile">
+  <img src="docs/title-art-background.png" width="680" alt="PS5 selection and launch background">
+</p>
+
+*The supplied title art as the PS5 home-screen tile and the selection/launch
+background. The background is stored as a 3840x2160 BC7 DDS; the icon is a
+512x512 PNG.*
+
 ![4:3 original, 16:9 with the original SNES pixel shape, 16:9 with square pixels](docs/aspect-comparison.png)
 
 *The three geometry options. Left: original 4:3. Middle: the default
@@ -37,10 +46,14 @@ the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.1.1**. Source:
+- Title ID **PPSA99452**, version **1.1.2**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.1.1](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.1).
-  [Release notes](docs/release-notes-v1.1.1.md).
+  Release: [v1.1.2](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.2).
+  [Release notes](docs/release-notes-v1.1.2.md).
+- v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
+  the gameplay patches and verification below are unchanged. Its title
+  metadata and home-screen art were installed and registered on the PS5 at
+  10.0.0.213 (previously v1.0.0), keeping the ROM and settings.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -61,6 +74,8 @@ the enemies are rendered across the wide playfield.*
 
 - 3840x2160 at 60 fps, nearest-neighbour, via PS5 Vulkan/RADV and a CPU SNES
   frame.
+- Custom PS5 home-screen tile and selection/launch backgrounds from the
+  supplied title art (4K BC7 DDS backgrounds).
 - True wide gameplay in scenes: +42 columns each side by default (340x224), or
   +71 each side with square pixels (398x224). 4:3 is selectable
   (`Widescreen = 0`).

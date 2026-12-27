@@ -61,9 +61,15 @@ cutscenes and scene cards still use the 4:3 geometry.
 - v1.2.0 was installed and launched on the PS5 at 10.0.0.213. The log lists
   `P1 Jump=CROSS Attack=SQUARE Select=TOUCHPAD Start=OPTIONS ...`, reports
   version 1.2.0, dismisses the launch picture, and runs the update check.
-- The stage-1 end-lock screenshots and the v1.2.0 package/update key are in the
-  project archive. Auto-update end-to-end verification is recorded in the
-  release log once the signed release is published.
+- The signed auto-update was tested end to end on the PS5 at 10.0.0.213 with a
+  temporary v1.1.4 build. It found the published v1.2.0 release, downloaded
+  the 24,138,145-byte ZIP, passed signature verification, replaced the title
+  files (eboot last), and showed the PS5 notification. After restart, the log
+  reported "v1.2.0 is the latest (this build is 1.2.0)". The ROM (CRC32
+  5940BD99) and the existing `tmnt.ini` were unchanged.
+- The v1.2.0 ZIP SHA-256 is
+  `756b8be1755d66b43f7b17b2787950f7a0bbc565ef44ceb30ffde59bd965df9b`.
+  It is signed by the key whose public half is `docs/tmnt-update-key.pub`.
 
 ## Upgrading
 

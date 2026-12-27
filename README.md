@@ -64,6 +64,12 @@ the enemies are rendered across the wide playfield.*
   tilemap data in the stage-1 end lock (the strips there were black before),
   adds the START MENU and per-player button remapping, maps SNES Start/Select
   to PS5 Options/touchpad, and adds signed auto-updates.
+- v1.2.0 was installed and launched on the PS5 at 10.0.0.213; its log reports
+  `Select=TOUCHPAD Start=OPTIONS` and version 1.2.0. A temporary v1.1.4 build
+  updated itself to the published v1.2.0 release on that console: the
+  24,138,145-byte ZIP's Ed25519 signature passed, the title files were
+  replaced, and after restarting the log reports v1.2.0 is the latest. The
+  ROM's CRC32 and the existing `tmnt.ini` were unchanged.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

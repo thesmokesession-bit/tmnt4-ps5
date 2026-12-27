@@ -19,9 +19,9 @@ zip_path="$out/$name"
 echo "$zip_path"
 ls -l "$zip_path"
 if command -v shasum >/dev/null 2>&1; then
-  shasum -a 256 "$zip_path" > "$zip_path.sha256"
+  (cd "$out" && shasum -a 256 "$name" > "$name.sha256")
 elif command -v sha256sum >/dev/null 2>&1; then
-  sha256sum "$zip_path" > "$zip_path.sha256"
+  (cd "$out" && sha256sum "$name" > "$name.sha256")
 fi
 if [ -n "${TMNT_UPDATE_KEY:-}" ]; then
   "$root/scripts/sign-update.sh" "$zip_path"

@@ -21,6 +21,7 @@
 #include "tmnt.h"
 #include "wideplay.h"
 #include "vk_present.h"
+#include "port_menu.h"
 
 #define APP_DIR "/app0"
 #define SAMPLE_RATE 48000
@@ -45,6 +46,10 @@ static int cfg_volume = 80;
 static int cfg_autotest = 0;  /* test aid: drive the title with a scripted input sequence */
 
 static const char *const kLog = "[TMNT]";
+
+#ifndef TMNT_VERSION
+#define TMNT_VERSION "dev"
+#endif
 
 static int cfg_int(const char *value, int def, int lo, int hi) {
   char *end = NULL;
@@ -213,37 +218,9 @@ static void pads_open_all(void) {
   for(int i = 0; i < n; i++) pad_open(i);
 }
 
-static uint16_t pad_state(SDL_GameController *gc) {
-  uint16_t s = 0;
-  if(!gc) return 0;
-  SDL_GameControllerUpdate();
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_A)) s |= 1u << BTN_B;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_X)) s |= 1u << BTN_Y;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_BACK)) s |= 1u << BTN_SELECT;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_START)) s |= 1u << BTN_START;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_UP)) s |= 1u << BTN_UP;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_DOWN)) s |= 1u << BTN_DOWN;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_LEFT)) s |= 1u << BTN_LEFT;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) s |= 1u << BTN_RIGHT;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_B)) s |= 1u << BTN_A;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_Y)) s |= 1u << BTN_X;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) s |= 1u << BTN_L;
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) s |= 1u << BTN_R;
-#ifdef SDL_CONTROLLER_BUTTON_TOUCHPAD
-  if(SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_TOUCHPAD)) s |= 1u << BTN_SELECT;
-#endif
-  int x = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
-  int y = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
-  if(x < -16000) s |= 1u << BTN_LEFT;
-  if(x > 16000) s |= 1u << BTN_RIGHT;
-  if(y < -16000) s |= 1u << BTN_UP;
-  if(y > 16000) s |= 1u << BTN_DOWN;
-  return s;
-}
-
 static void read_pads(void) {
   for(int p = 0; p < MAX_PADS; p++) {
-    uint16_t s = pad_state(g_pad[p]);
+    uint16_t s = PortMenu_ReadGamepad(g_pad[p], p);
     for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, p + 1, b, (s >> b) & 1);
   }
 }
@@ -415,6 +392,7 @@ int main(int argc, char **argv) {
   }
   audio_open();
   pads_open_all();
+  PortMenu_Init(TMNT_VERSION);
 
   const int want = wide_extra;
   fprintf(stderr, "%s widescreen wants %d extra columns each side (%dx224)\n",
@@ -442,6 +420,37 @@ int main(int argc, char **argv) {
         break;
       default: break;
       }
+    }
+    if(PortMenu_IsOpen()) {
+      bool close = PortMenu_Update(g_pad[0]);
+      if(close) {
+        if(g_audio_dev) {
+          SDL_ClearQueuedAudio(g_audio_dev);
+          SDL_PauseAudioDevice(g_audio_dev, 0);
+        }
+        fprintf(stderr, "%s start menu closed\n", kLog);
+        nextTick = SDL_GetPerformanceCounter();
+        continue;
+      }
+      tmnt_vk_present_frame(&vk, PortMenu_Frame(), PORT_MENU_WIDTH, PORT_MENU_HEIGHT,
+                            PORT_MENU_WIDTH * 4, 0);
+      nextTick += (uint64_t)(frameTime * (double)perfFreq);
+      uint64_t nowMenu = SDL_GetPerformanceCounter();
+      if(nowMenu < nextTick) {
+        double ms = (double)(nextTick - nowMenu) * 1000.0 / (double)perfFreq;
+        if(ms > 2.0) SDL_Delay((Uint32)(ms - 1.0));
+        while(SDL_GetPerformanceCounter() < nextTick) { }
+      } else if(nowMenu - nextTick > perfFreq / 4) {
+        nextTick = nowMenu;
+      }
+      continue;
+    }
+    if(PortMenu_CheckOpen(g_pad[0])) {
+      PortMenu_Open();
+      if(g_audio_dev) SDL_PauseAudioDevice(g_audio_dev, 1);
+      fprintf(stderr, "%s start menu opened (L3+Touchpad)\n", kLog);
+      nextTick = SDL_GetPerformanceCounter();
+      continue;
     }
     if(cfg_autotest && !g_at.done) {
       uint16_t state = autotest_pad();

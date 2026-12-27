@@ -66,8 +66,8 @@ void tmnt_wide_before_frame(TmntWide* w, int want) {
    * loaded since the scene start (camera $17A4 minus scene start $1846).  The
    * picture uses the same limit so the player cannot walk onto unloaded
    * columns.  The right side is backed by the game's 384-pixel stream lead,
-   * except while the scene-end camera lock ($1824 bit $40) is set: there the
-   * right strip beyond the level is masked rather than risking junk. */
+   * including in the scene-end camera lock (stage 1's boss room was verified
+   * this way); do not black it out when $1824 bit $40 is set. */
   if(w->activeExtra > 0) {
     const uint8_t *ram = w->snes->ram;
     int gameCam = ram[0x17A4] | (ram[0x17A5] << 8);
@@ -77,7 +77,6 @@ void tmnt_wide_before_frame(TmntWide* w, int want) {
     if(leftAvail > want) leftAvail = want;
     int clipL = -leftAvail;
     int clipR = 256 + want;
-    if(ram[0x1824] & 0x40) clipR = 256;
     ppu->wideClipL = clipL;
     ppu->wideClipR = clipR;
     ppu->wideExtra = want;

@@ -46,10 +46,10 @@ the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.1.3**. Source:
+- Title ID **PPSA99452**, version **1.2.0**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.1.3](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.1.3).
-  [Release notes](docs/release-notes-v1.1.3.md).
+  Release: [v1.2.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.2.0).
+  [Release notes](docs/release-notes-v1.2.0.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -60,6 +60,10 @@ the enemies are rendered across the wide playfield.*
   once the first frame is presented. v1.1.3 was installed and launched on the
   PS5 at 10.0.0.213; its log reports `launch picture hidden (0x0)` and the title
   continues presenting at 60 fps.
+- v1.2.0 removes the scene-end right-strip mask after a host check found real
+  tilemap data in the stage-1 end lock (the strips there were black before),
+  adds the START MENU and per-player button remapping, maps SNES Start/Select
+  to PS5 Options/touchpad, and adds signed auto-updates.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -82,6 +86,12 @@ the enemies are rendered across the wide playfield.*
   frame.
 - Custom PS5 home-screen tile and selection/launch backgrounds from the
   supplied title art (4K BC7 DDS backgrounds).
+- PS5 Options = SNES Start and the touchpad = SNES Select by default. The
+  START MENU (L3+Touchpad) lists both players' controls and remaps every
+  button; bindings are saved in `controls.ini`.
+- Signed auto-updates: checks GitHub once per launch, verifies the release ZIP
+  with Ed25519, and installs it for the next start. The ROM, `tmnt.ini`,
+  `controls.ini`, saves and logs are preserved.
 - True wide gameplay in scenes: +42 columns each side by default (340x224), or
   +71 each side with square pixels (398x224). 4:3 is selectable
   (`Widescreen = 0`).
@@ -102,19 +112,19 @@ the enemies are rendered across the wide playfield.*
 ## Known limits
 
 - The left extra columns are limited to columns the game has loaded since the
-  scene start. At the very start of a scene, and in locked boss rooms, the
-  extra strip can be black, like the edge of a level; the left side fills in
-  once the camera has advanced into the stage. The right strip is masked
-  while the scene-end camera lock is active to avoid showing junk beyond the
-  level.
+  scene start. At the very start of a scene the left extra can be black, like
+  the edge of a level; it fills once the camera has advanced into the stage.
+  The right stream lead is now rendered at the scene-end camera lock too (the
+  stage-1 end lock was checked at 340x224), instead of being masked; the
+  stage-end boss rooms may still have a bare edge where the game itself did
+  not load more art.
 - Enemies still spawn at the game's original 288-pixel point; at the widest
   setting that can be a short distance inside the picture at the right edge
   instead of hidden off-screen. Keeping the original spawn/cull behavior is
   deliberate: a wider cull could leave a wave object alive after it drifted
   out of range and lock the camera.
 - The game's fixed boss scripts are untouched. Some boss rooms may not let a
-  boss reach a player standing in the extra strip; the background there stays
-  masked as above.
+  boss reach a player standing in the extra strip.
 - The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
   so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.
@@ -144,6 +154,60 @@ the enemies are rendered across the wide playfield.*
 Homebrew prerequisites are the same as other PS5 folder titles (for example
 kstuff and ShadowMountPlus). No game file is ever shipped.
 
+## Controls and START MENU
+
+Defaults (per player; Player 2 starts on the game's normal Start press):
+
+| SNES function | PS5 default |
+|---|---|
+| Move | D-pad or left stick |
+| Jump (B) | Cross |
+| Attack (Y) | Square |
+| Special (A) | Circle |
+| X | Triangle |
+| L / R | L1 / R1 |
+| Select | Touchpad |
+| Start | Options (the three-line button) |
+
+Press **L3 + Touchpad** to open the port's START MENU. It pauses the game and
+shows a 16:9 menu. Choose Player 1 or Player 2 controls, pick a row and press
+Cross to rebind it; press the new button, or Options+Touchpad to cancel.
+Circle goes back, and RESET TO DEFAULTS restores that player's original
+bindings. Bindings are stored in `controls.ini` next to `eboot.bin`.
+
+SNES Start/Select remain available to the game: Options is Start and the
+touchpad is Select. The menu's own Cross/Circle/D-pad navigation is fixed, so
+remapping gameplay buttons cannot trap you in the menu. The left stick always
+moves as an extra input.
+
+![The START MENU](docs/start-menu.png)
+
+*The START MENU (host rendering of the same 398x224 UI). Open it with
+L3+Touchpad.*
+
+![Player 1 controls in the START MENU](docs/start-menu-controls.png)
+
+*The controls page lists all 12 SNES buttons and their current PS5 bindings.
+Player 2 has its own page.*
+
+## Auto-updates
+
+The title checks the public GitHub repository
+[thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5)
+once at startup (in a background thread) and installs a newer release for the
+next launch. It accepts only a release with the expected ZIP name and a
+matching `.zip.ed25519` signature; the update key's public half is
+[docs/tmnt-update-key.pub](docs/tmnt-update-key.pub). The downloaded ZIP is
+verified before unpacking. `rom/`, `tmnt.ini`, `controls.ini`, `saves/` and
+logs are preserved; `eboot.bin` is replaced last.
+
+Set `AutoUpdate = 0` in `tmnt.ini` to turn the check off. The title logs the
+result to `tmnt.log`. The updater cannot write the PS5's home-screen
+`/user/appmeta` copy, so a release with a new tile or background still needs
+the loader to register the title again. Version 1.2.0 is the first release
+with the updater; install it once by hand, then later signed releases update
+automatically.
+
 ## Settings
 
 `tmnt.ini` next to `eboot.bin`:
@@ -153,6 +217,7 @@ kstuff and ShadowMountPlus). No game file is ever shipped.
 | `Widescreen` | 1 = true wide gameplay in scenes; 0 = original 4:3 with no patches |
 | `SquarePixels` | 0 = 340x224 with original SNES pixel shape; 1 = 398x224 square pixels |
 | `Volume` | 0–100 |
+| `AutoUpdate` | 1 = check for a signed update at startup; 0 = off |
 | `AutoTest` | 1 = development input sequence; leave 0 |
 
 Changing the width requires restarting the title so the ROM is patched for the
@@ -173,6 +238,23 @@ Output is `dist/PPSA99452/`. The build needs no ROM; no game code is generated
 or compiled. To test on a console, add your ROM under `dist/PPSA99452/rom/`
 and deploy the folder with ps5upload/FTP, then register the folder title.
 
+## Signing a release
+
+The auto-updater accepts only a release ZIP signed by the TMNT update key.
+The public half is [docs/tmnt-update-key.pub](docs/tmnt-update-key.pub); the
+private half is kept outside the repository (owner's machine) and must be
+backed up. Losing it means the next build must be installed by hand once with
+a new key.
+
+```sh
+TMNT_UPDATE_KEY=/path/to/tmnt-update.key bash scripts/make-release.sh
+```
+
+This writes the title ZIP, its `.sha256` and its `.zip.ed25519` signature.
+Upload all three, plus the release notes, to the GitHub release. The updater
+needs the `.zip` and `.zip.ed25519` assets to see an update. An unsigned ZIP
+is deliberately ignored by installed clients.
+
 The engine in `src/snes/` is portable C (LakeSnes). `src/tmnt.c` has the game
 state/widescreen decisions, `src/wideplay.c` the load-time wide-playfield
 patches and `src/main_ps5.c` the PS5 front-end (SDL audio/controllers + Vulkan
@@ -189,7 +271,7 @@ World PS5 port.
 - The wide-playfield patch set in `src/wideplay.c` was developed from a static
   65816 analysis supplied for this port.
 - **angelo_wf and contributors** — [LakeSnes](https://github.com/angelo-wf/LakeSnes) (MIT).
-- The PS5 platform layer is adapted from the author's
+- The PS5 platform layer and signed updater are adapted from the author's
   [Super Mario World PS5 port](https://github.com/thesmokesession-bit/smw-ps5),
   which in turn credits jsrf-ps5 and the Crimson Skies PS5 recompilation.
   Full notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -22,6 +22,7 @@
 #include "wideplay.h"
 #include "vk_present.h"
 #include "port_menu.h"
+#include "ps5_update.h"
 
 #define APP_DIR "/app0"
 #define SAMPLE_RATE 48000
@@ -44,6 +45,7 @@ static int cfg_widescreen = 1;
 static int cfg_square_pixels = 0;  /* 0: original 7:6 SNES pixels, 1: square */
 static int cfg_volume = 80;
 static int cfg_autotest = 0;  /* test aid: drive the title with a scripted input sequence */
+static int cfg_auto_update = 1;  /* check GitHub once at startup; AutoUpdate = 0 turns it off */
 
 static const char *const kLog = "[TMNT]";
 
@@ -77,6 +79,7 @@ static void load_config(void) {
     else if(!strcmp(key, "SquarePixels")) cfg_square_pixels = cfg_int(val, cfg_square_pixels, 0, 1);
     else if(!strcmp(key, "Volume")) cfg_volume = cfg_int(val, cfg_volume, 0, 100);
     else if(!strcmp(key, "AutoTest")) cfg_autotest = cfg_int(val, cfg_autotest, 0, 1);
+    else if(!strcmp(key, "AutoUpdate")) cfg_auto_update = cfg_int(val, cfg_auto_update, 0, 1);
   }
   fclose(f);
 }
@@ -393,6 +396,9 @@ int main(int argc, char **argv) {
   audio_open();
   pads_open_all();
   PortMenu_Init(TMNT_VERSION);
+  fprintf(stderr, "%s version %s\n", kLog, TMNT_VERSION);
+  if(cfg_auto_update) ps5_update_start();
+  else fprintf(stderr, "%s auto-update check disabled by tmnt.ini\n", kLog);
 
   const int want = wide_extra;
   fprintf(stderr, "%s widescreen wants %d extra columns each side (%dx224)\n",

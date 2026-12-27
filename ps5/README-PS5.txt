@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.1.3
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.2.0
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -15,6 +15,13 @@ What it does
  - Original 4:3 pixel shape by default (340x224 wide picture). Set
    SquarePixels = 1 in tmnt.ini for 398x224 (square pixels, more background).
  - 60 fps game cadence. The game's own slowdown is left as on the SNES.
+ - Start and Select are the PS5 Options button (the three lines) and the
+   touchpad. The default action buttons are Cross=Jump, Square=Attack,
+   Circle=Special, Triangle=X, L1/R1=L/R, D-pad or left stick=Move.
+ - L3+Touchpad opens the START MENU, which lists both players' controls and
+   lets you remap any of them. Bindings are saved in controls.ini.
+ - A signed auto-updater checks GitHub once at startup and installs a newer
+   release for the next start. AutoUpdate = 0 in tmnt.ini turns the check off.
  - PS5 home-screen tile and selection/launch backgrounds from the supplied
    title art. The launch background is dismissed once the first game frame is
    presented.
@@ -42,14 +49,44 @@ Settings (tmnt.ini next to eboot.bin)
  - SquarePixels = 0 (original SNES 7:6 pixels, 340x224) or 1 (square pixels,
    398x224).
  - Volume = 0..100.
+ - AutoUpdate = 1 checks GitHub for a newer signed release once at startup and
+   installs it for the next start; 0 turns the check off.
  - AutoTest = 1 runs a development input sequence; leave 0 for normal play.
  Edit the file on the PS5 (FTP/ps5upload) and restart the title.
 
+Start menu (L3 + Touchpad)
+ - The title replaces the paused game picture with its own 16:9 START MENU.
+ - PLAYER 1 CONTROLS and PLAYER 2 CONTROLS list every SNES button's current
+   binding. Cross changes a binding, Circle goes back, and D-pad moves.
+   RESET TO DEFAULTS restores that player's original bindings.
+ - In a binding, press the button you want; Options+Touchpad cancels.
+ - Bindings go to controls.ini next to eboot.bin. The title loads it on every
+   launch; a missing or partial file uses the defaults.
+ - The menu uses the controller, not the SNES pad: Cross, Circle and D-pad for
+   navigation always stay in those roles. Only the game's buttons are remapped.
+
+Auto-updates
+ - Once per start the title asks the public GitHub repo
+   thesmokesession-bit/tmnt4-ps5 for its latest release. A newer version (for
+   example v1.2.0 over v1.1.3) must have the release ZIP and its .zip.ed25519
+   signature; the title verifies the signature before installing anything.
+ - The download goes to .tmnt-update/ and is unpacked only after the signature
+   passes. The new eboot.bin is put in place last. The PS5 notification says the
+   title has updated; close and start it again.
+ - Updates replace the title files only. rom/, tmnt.ini, controls.ini, saves/
+   and logs are preserved. The PS5 home-screen tile/background copy in
+   /user/appmeta is not writable from inside the title, so a release that
+   changes those images still needs the loader to register the title again.
+ - This is the first build with the updater. Install it by hand once; later
+   signed releases update automatically. The check needs an internet
+   connection and the cacert.pem file.
+
 Known limits
  - The left extra columns are limited to columns the game has loaded since the
-   scene start. Extra strips can be black at the start of a scene and in locked
-   boss rooms; the left side fills once the camera advances into the stage, and
-   the right strip is masked while the scene-end camera lock is on.
+   scene start. Extra strips can be black at the start of a scene; the left
+   side fills once the camera advances into the stage. The right extra is not
+   masked at the scene-end camera lock: the stage-1 end lock was checked at
+   340x224 and contains real tilemap data there.
  - The game's original off-screen cull, spawn trigger and knocked-victim clamp
    are kept (widening them could leave a wave waiting and lock the camera).
    Enemies can therefore appear a little inside the right edge at the widest
@@ -67,18 +104,20 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.1.3)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.2.0)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)
  - sce_module/libc.prx  PS5 runtime
  - rom/README.txt       where to put your ROM
  - tmnt.ini             settings
+ - controls.ini         controller bindings (created by the START MENU)
+ - cacert.pem           CA bundle used by the signed update check
  - licenses/            third-party notices and licences
 
 Credits
  T-Man's TMNT4pcport, Yoshifanatic's disassembly, LakeSnes, the Super Mario
  World PS5 platform layer and the PS5 homebrew tools listed in the repository.
  The wide-playfield patch set was developed from a static 65816 analysis
- supplied for this port. No game data is included. Please use your own legally
- obtained ROM.
+ supplied for this port. The signed updater follows the author's SMW/Frequency
+ PS5 ports. No game data is included. Please use your own legally obtained ROM.

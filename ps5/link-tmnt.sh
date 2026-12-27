@@ -29,6 +29,15 @@ stub libSceAgcDriver vendor/ps5/sdk/stubs/agc_driver_canary_link_stub.c
 source "$root/tools/radv-link.sh"
 radv_link_recipe "$root" "$sdk_root" "$archive" || exit 2
 
+# The updater resolves names through the console's resolver (curl's threaded
+# resolver crashes on the PS5), as the SMW/Frequency PS5 updaters do.
+for i in "${!radv_link_flags[@]}"; do
+    case ${radv_link_flags[$i]} in
+    --defsym=getaddrinfo=*) radv_link_flags[$i]=--defsym=getaddrinfo=tmnt_ps5_getaddrinfo ;;
+    --defsym=freeaddrinfo=*) radv_link_flags[$i]=--defsym=freeaddrinfo=tmnt_ps5_freeaddrinfo ;;
+    esac
+done
+
 wraps=(--wrap=getenv --wrap=setenv --wrap=putenv --wrap=unsetenv
        --wrap=getcwd --wrap=chdir --wrap=access --wrap=realpath --wrap=readlink
        --wrap=pathconf --wrap=system --wrap=opendir --wrap=readdir --wrap=closedir

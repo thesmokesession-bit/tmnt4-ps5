@@ -15,5 +15,16 @@ fi
 mkdir -p "$out"
 name="TMNTIV-TurtlesInTime-PS5-$version.zip"
 (cd "$(dirname "$src")" && rm -f "$out/$name" && zip -q -r -X "$out/$name" "$(basename "$src")" -x '*.DS_Store')
-echo "$out/$name"
-ls -l "$out/$name"
+zip_path="$out/$name"
+echo "$zip_path"
+ls -l "$zip_path"
+if command -v shasum >/dev/null 2>&1; then
+  shasum -a 256 "$zip_path" > "$zip_path.sha256"
+elif command -v sha256sum >/dev/null 2>&1; then
+  sha256sum "$zip_path" > "$zip_path.sha256"
+fi
+if [ -n "${TMNT_UPDATE_KEY:-}" ]; then
+  "$root/scripts/sign-update.sh" "$zip_path"
+else
+  echo "note: auto-updater needs $zip_path.ed25519; set TMNT_UPDATE_KEY and run scripts/sign-update.sh" >&2
+fi

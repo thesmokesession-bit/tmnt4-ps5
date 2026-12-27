@@ -16,7 +16,7 @@ mkdir -p "$obj" "$workspace/dist/$TITLE_ID"
 CC="$sdk/bin/prospero-clang"
 CFLAGS=(-O2 -fno-strict-aliasing -fwrapv -fno-omit-frame-pointer -Wno-error
         -DSYSTEM_VOLUME_MIXER_AVAILABLE=0
-        -DTMNT_VERSION="\"$VERSION\""
+        -DTMNT_VERSION="\"$VERSION\"" -DCURL_STATICLIB
         -Dpthread_create=ps5_pthread_create -Dfflush=ps5_fflush
         -I"$workspace/src" -I"$workspace/src/snes" -I"$port"
         -I"$PACBREW/include" -I"$PACBREW/include/SDL2"
@@ -30,6 +30,7 @@ fi
 echo "== compiling"
 srcs=$(ls "$workspace"/src/snes/*.c)
 srcs="$srcs $workspace/src/tmnt.c $workspace/src/wideplay.c $workspace/src/port_menu.c $workspace/src/main_ps5.c"
+srcs="$srcs $port/ps5_update.c $port/ps5_update_sig.c"
 srcs="$srcs $port/ps5-posix.c $port/ps5-libc.c $port/ps5_support.c"
 srcs="$srcs $port/vk_present.c $port/ps5-vk.c"
 objs=()
@@ -49,6 +50,8 @@ echo "== linking ($((${#objs[@]})) objects)"
 export PS5_LINK_WORK="$out/ps5-link"
 if ! bash "$port/link-tmnt.sh" "$out/tmnt" "${objs[@]}" \
       "$PACBREW/lib/libSDL2.a" "$PACBREW/lib/libiconv.a" \
+      "$PACBREW/lib/libcurl.a" "$PACBREW/lib/libminizip.a" "$PACBREW/lib/libpsl.a" \
+      "$PACBREW/lib/libssl.a" "$PACBREW/lib/libcrypto.a" "$PACBREW/lib/libzstd.a" \
       > "$out/link.log" 2>&1; then
   tail -60 "$out/link.log"; exit 1
 fi
@@ -74,6 +77,7 @@ cp -f "$port/tmnt.ini" "$d/tmnt.ini"
 [ -f "$port/sce_sys/pic0.dds" ] && cp -f "$port/sce_sys/pic0.dds" "$d/sce_sys/pic0.dds"
 [ -f "$port/sce_sys/pic1.dds" ] && cp -f "$port/sce_sys/pic1.dds" "$d/sce_sys/pic1.dds"
 [ -f "$port/README-PS5.txt" ] && cp -f "$port/README-PS5.txt" "$d/README.txt"
+[ -f "$port/cacert.pem" ] && cp -f "$port/cacert.pem" "$d/cacert.pem"
 cp -f "$port/rom/README.txt" "$d/rom/README.txt"
 cp -f "$workspace/LICENSE" "$d/licenses/LICENSE-project.txt"
 cp -f "$workspace/THIRD_PARTY_NOTICES.md" "$d/licenses/THIRD_PARTY_NOTICES.md"

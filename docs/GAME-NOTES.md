@@ -65,10 +65,10 @@ start of a scene from widening the picture before the scene is ready.
   - Scene index 9's two-way room has its own biased player reads and widened
     thresholds.
   - The left extra is limited to `clamp(camera - scene start, 0, N)`; the PPU
-    masks the same columns using `$17A4` and `$1846`. While the scene-end
-    camera lock (`$1824` bit `$40`) is active the right extra strip is masked
-    rather than showing unbacked columns. Boss scripts themselves are left
-    untouched.
+    masks the same columns using `$17A4` and `$1846`. The right extra is not
+    specially masked at the scene-end camera lock (`$1824` bit `$40`); the
+    stage-1 end lock was checked and contains real tilemap data in its right
+    strip. Boss scripts themselves are left untouched.
 - A 32x32 HUD/effects layer (BG3) wraps every 256 pixels and can therefore
   repeat in the extra strips. This is a known cosmetic limit.
 

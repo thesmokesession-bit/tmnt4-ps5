@@ -350,7 +350,7 @@ static void draw_main(void) {
     if(g_menu.row == i) draw_highlight(y, 10);
     draw_text(rows[i], 20, y, g_menu.row == i ? COL_SEL : COL_TEXT);
   }
-  draw_text("OPTIONS = START    TOUCHPAD = SELECT", 20, 112, COL_GREEN);
+  draw_text("DEFAULTS: OPTIONS = START  TOUCHPAD = SELECT", 20, 112, COL_GREEN);
   draw_text("LEFT STICK ALSO MOVES", 20, 126, COL_DIM);
   draw_text("OPEN MENU: L3 + TOUCHPAD", 20, 140, COL_DIM);
   draw_footer("DPAD: MOVE   CROSS: SELECT   CIRCLE: RESUME");

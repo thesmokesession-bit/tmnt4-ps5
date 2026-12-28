@@ -55,15 +55,24 @@ All 59 old branch bytes matched the expected opcodes. `0x90` becomes `0x30`
 ## Campaign status
 
 The throw-bot host campaign remains the validation route. The run with the
-pre-v1.3.3 branch build cleared scenes 1–8 and stopped in scene 9; a run with
-the 31-site branch set stalled earlier in scene 6. Results with the 59-site set
-are recorded in `docs/VALIDATION-host.md` when complete. This is a test-bot
-route issue and not claimed as a full title-start campaign.
+pre-v1.3.3 branch build cleared scenes 1–8 and stopped in scene 9. The 31-site
+branch run and the 59-site branch run both cleared scenes 1–5 and then stalled
+in scene 6 at camera `$023F` with no active objects. The campaign remains
+route-sensitive and is not claimed as a full title-start campaign.
 
 ## PS5 verification
 
-To be filled in by the release run: update v1.3.3 to v1.3.4 over the signed
-updater, verify version 1.3.4, and load a boss state.
+On the PS5 at 10.0.0.213:
+
+- v1.3.3 auto-updated to v1.3.4 through the signed updater (24,155,034-byte
+  ZIP, signature accepted; appmeta copy 0/3, loader re-register needed). After
+  the restart the log reports `version 1.3.4` and `v1.3.4 is the latest`.
+- A host N=42 scene-8 Krang save state was loaded through slot 1; the frame
+  logged `340x224, widescreen scene` and rendered full width
+  (`docs/boss-krang-wide-v1.3.4-ps5.png`). The branch AI tests remain host
+  tests; the PS5 check confirms the update, boot and boss-state path.
+- The test save was removed, the title re-registered, appmeta reports
+  `01.034.000`, and the console was left at the home screen.
 
 ## Release asset
 

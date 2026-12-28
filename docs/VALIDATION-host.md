@@ -159,12 +159,14 @@ reached the scene-end camera `$0F80` and boss bar `$74` at 19,363 but did not
 clear within 20,000 frames. This is a campaign-route/state blocker, not a
 generic wideplay failure; the full title-start campaign is 8/10 scenes clear.
 The 8/10 result above used the throwbot built before the v1.3.3 boss branch
-set. A rerun with the branch set stalled earlier, in scene 6 at camera `$0239`
-with one type-`$0068` enemy, until 84,000 frames. The campaign is
-route-sensitive and the branch set can change boss behaviour at negative X; the
-8/10 result is therefore reported as a pre-branch result, not as a final-binary
-campaign claim. The public `tmnt_test_fullcamp` harness remains the no-throw
-version; the throw-policy harness is `tmnt_test_throwbot`.
+set. A rerun with the 31-site branch set stalled earlier, in scene 6 at camera
+`$0239` with one type-`$0068` enemy, until 84,000 frames. A rerun with the
+59-site branch set also cleared scenes 1–5 and stalled in scene 6, at camera
+`$023F` with no active objects. The campaign is route-sensitive and the branch
+set can change boss behaviour at negative X; the 8/10 result is therefore
+reported as a pre-branch result, not as a final-binary campaign claim. The
+public `tmnt_test_fullcamp` harness remains the no-throw version; the
+throw-policy harness is `tmnt_test_throwbot`.
 
 All runs kept `wideExtra=71` while in play, with no crash and no wide=0 sample.
 The "god" aid refills P1 only; the earlier generic P1/P2 refill was found to

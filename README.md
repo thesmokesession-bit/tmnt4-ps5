@@ -131,7 +131,7 @@ Krang save state. The image is centered with narrow side bars.*
   Shredder. v1.3.4 expands this to 59 audited sites, adding Metalhead, Slash,
   Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder and bank-2 Shredder
   branches plus two projectile culls. The thrown-dagger check at `02:8893`
-  still needs a code cave. On 10.0.0.213 v1.3.2 auto-updated to v1.3.3; a
+  still needs a code cave. On 10.0.0.213 v1.3.3 auto-updated to v1.3.4; a
   Krang boss state loaded and rendered at 340x224.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
@@ -233,11 +233,12 @@ Krang save state. The image is centered with narrow side bars.*
   full campaign, every boss and 2P on the console are still not automated;
   the boss branches cover the audited sites but not every boss. The throw-bot
   host campaign (built before the v1.3.3 branch set) cleared scenes 1–8 from
-  the title and stalled in scene 9; scene 9 clears when started directly. A
-  rerun with the branch set stalled earlier in scene 6. The campaign is
-  route-sensitive; not a full title-start campaign, and not an observed
-  wideplay failure. P2 at turtle select works when 2 PLAYERS is chosen on the
-  title menu. See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
+  the title and stalled in scene 9; scene 9 clears when started directly. The
+  31-site and 59-site branch builds each cleared scenes 1–5 and then stalled
+  in scene 6. The campaign is route-sensitive; not a full title-start campaign,
+  and not an observed wideplay failure. P2 at turtle select works when 2
+  PLAYERS is chosen on the title menu. See
+  [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR
   SNES picture. Integer scaling is available for the 398x224 square-pixel wide

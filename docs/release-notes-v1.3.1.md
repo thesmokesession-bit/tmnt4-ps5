@@ -51,6 +51,14 @@ automated run; see `docs/VALIDATION-host.md` for the scene sweep and 2P tests.
 - Host: the scene-8 Krang frame and the forced stage-1 wall tests described
   above; all ten scene starts booted without faults. No changes to scene
   starts with `$1846=0`.
+- Host title-start campaign: scenes 1–3 were cleared in sequence; the run
+  stalled in scene 4's Technodrome Shredder throw fight (`$1BC8` stayed 0) where
+  the bot lacks a grab/throw policy. A 4:3 control reaches the same room and also
+  stalls; T-Man's port notes the same coverage stop. Scenes 5–10 were not
+  reached in one title-start run.
+- Host P2 at turtle select works after choosing 2 PLAYERS on the title menu;
+  P2 has an independent cursor and stays active. In-game P2 Start join works
+  separately.
 - PS5: v1.3.0 auto-updated to v1.3.1 through the signed updater (24,152,158-byte
   ZIP, signature passed; appmeta copy 0/3, loader re-register needed). After a
   restart the log reports `version 1.3.1` and `v1.3.1 is the latest`. A host

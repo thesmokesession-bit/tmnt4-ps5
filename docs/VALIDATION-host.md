@@ -96,40 +96,69 @@ cleaned up without enabling owner access.
 
 ## Not achieved
 
-- Starting at the title and clearing all ten scenes in one automated run.
-- Boss-script player-X comparisons: several bosses use unsigned thresholds
-  that are not biased by the wide patch; a forced alternate stage-1 boss that
-  hovers at X=-52/-71 is still beyond the widened wall. Boss scripts are
-  untouched.
-- Beating every boss; the scene 2 boss was reached but not defeated.
-- Preloading the left columns of a boss room that the game never loaded
-  (scene 8).
+- Starting at the title and clearing all ten scenes in one automated run. The
+  throw-bot campaign now clears scenes 1–8 and stalls in scene 9 under that
+  route; scene 9 clears when started directly.
+- Boss player-X checks at the unlisted/unverified sites: Metalhead, Slash,
+  Rat King, Rocksteady's non-branch midpoint check and some variants. The 31
+  audited Baxter/Krang/Tokka/Rahzar/Rocksteady/Bebop/Super Shredder branches
+  are patched in v1.3.3; Bebop/Rahzar/Super Shredder/Tokka were not all
+  exercised on their own boss instances.
+- Beating every boss without the campaign aids.
 - P2 gameplay on a physical console.
+
+## Boss player-X branches (v1.3.3)
+
+The wide camera/enemy patches already bias many player reads, but boss scripts
+compare the player's X with unsigned branches. At negative X (left extra) a
+boss therefore saw a huge off-screen value. v1.3.3 changes `BCC`→`BMI` and
+`BCS`→`BPL` at 31 audited bank-5 sites; the change is a no-op for nonnegative
+X, including the right extra.
+
+- Forced stage-1 Baxter at 340x224: the baseline never set the boss bar in
+  40,000 frames; with the six Baxter branches `$1BC8=0x5B` first appeared at
+  frame 15,570, and Baxter kept moving while P1 reached X=-18.
+- Scene 1 target-bot clear at 398x224: clear at 15,262, boss bar first seen at
+  9,486. Scene 8/Krang: first boss bar at 8,028, clip `-42..298`,
+  `$1BC8=0x98`, all unchanged. All 31 old branch bytes matched before patching.
 
 ## Title-start campaign (one run, no scene hook)
 
-`tmnt_test_fullcamp --want 71 --title --frames 400000 --god --keep-p1
---immortal --weak --log-every 5000` starts at the title and clears scenes in
-order:
+The original bot had no grab/throw policy. It cleared scenes 1–3 and stalled in
+the scene-4 Technodrome Shredder room; a 4:3 control stalled there too. T-Man's
+own build notes report the same coverage stop.
 
-| Run | scene 1 clear | scene 2 clear | scene 3 clear | stuck |
-|---|---:|---:|---:|---|
-| weak + immortal | 12,833 | 20,211 | 28,064 | from 38,351 |
-| no weak + immortal | 14,955 | 38,075 | 59,184 | from 79,297 |
-| no weak, god only | 14,955 | 38,075 | 59,184 | same |
+The round-2 `tmnt_test_throwbot` implements the actual mechanic: throwable Foot
+soldiers are `$0160..$018C`, become grabbable at state `$4E`, and an Attack/Y
+grab sets player state `$28`; the throw auto-plays. Hitting at `$4C/$4D` resets
+the stun, so the bot stops attacking and waits for `$4E`. The title-start run
+`--want 71 --title --frames 250000 --weak --god --keep-p1 --immortal
+--stop-ending` then cleared:
 
-The runs reach scene 4 (Technodrome), clear its first two segments and stop in
-the Shredder room where soldiers must be thrown at him. `$1BC8` stays 0 there;
-the scene-4 camera is `$17A4=0x027F` initially and oscillates `$21F..$2FF`. The
-bot has no grab/throw policy. T-Man's own build notes report the same coverage
-stop. A 4:3 control started at scene 4 reaches the same room and also does not
-clear it, so this is a bot/strategy limit, not a wide-screen fault. Scenes 5–10
-were not reached in one title-start run.
+| Scene | clear frame |
+|---|---:|
+| 1 | 12,833 |
+| 2 | 20,211 |
+| 3 | 28,064 |
+| 4 (Shredder) | 41,982 |
+| 5 | 51,774 |
+| 6 | 59,569 |
+| 7 | 66,779 |
+| 8 | 75,258 |
 
-All these runs kept `wideExtra=71` while in play, with no crash and no wide=0
-sample. The "god" aid in the public harness refills P1 only; the earlier
-generic P1/P2 refill was found to wake the inactive P2 block, so it is not used
-for the campaign claim.
+Scene 9 started at 75,258 and remained stuck at camera `$17A4=0x0770` with one
+object type `$0070`, state 5, HP 1 at X=229; `$1BC8` stayed 0. Starting scene 9
+directly with the weak bot cleared it at 11,747 and the final stage ended at
+13,899, then returned to the title. Starting scene 9 directly without weak
+reached the scene-end camera `$0F80` and boss bar `$74` at 19,363 but did not
+clear within 20,000 frames. This is a campaign-route/state blocker, not a
+generic wideplay failure; the full title-start campaign is 8/10 scenes clear.
+The public `tmnt_test_fullcamp` harness remains the no-throw version; the
+throw-policy harness is `tmnt_test_throwbot`.
+
+All runs kept `wideExtra=71` while in play, with no crash and no wide=0 sample.
+The "god" aid refills P1 only; the earlier generic P1/P2 refill was found to
+wake the inactive P2 block, so it is not used for the campaign claim.
 
 ## P2 at turtle select
 

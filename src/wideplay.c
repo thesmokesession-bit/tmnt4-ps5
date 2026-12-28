@@ -15,7 +15,10 @@
  * a stage-1 camera lock by the pizza box in 1.1.0).  The left extra is limited
  * to the loaded columns from the level origin (the level side of boss rooms
  * that start at a high camera is present, as verified for the scene-8 Krang
- * room and the forced stage-1 boss start).  Boss scripts are untouched.
+ * room and the forced stage-1 boss start).  Boss player-X branch tests are
+ * converted from unsigned to signed at the 31 audited sites (a no-op for
+ * nonnegative X, including the right extra); the unlisted bosses/variants are
+ * not yet audited.
  *
  * These are byte patches and small code blocks applied to the user's own ROM
  * image in memory at load time.  No game code or data is shipped here.  Only
@@ -89,6 +92,22 @@ static bool patched(uint8_t *rom, int len, int bank, int addr,
     return false;
   }
   memcpy(rom + o, newb, (size_t)n);
+  return true;
+}
+
+static bool patchbyte(uint8_t *rom, int len, int bank, int addr, uint8_t oldb,
+                      uint8_t newb, const char *what) {
+  int o = offof(bank, addr);
+  if(o < 0 || o >= len) {
+    fprintf(stderr, "[WIDEPLAY] out-of-range patch %s at %02X:%04X\n", what, bank, addr);
+    return false;
+  }
+  if(rom[o] != oldb) {
+    fprintf(stderr, "[WIDEPLAY] unexpected byte for %s at %02X:%04X: %02X (want %02X)\n",
+            what, bank, addr, rom[o], oldb);
+    return false;
+  }
+  rom[o] = newb;
   return true;
 }
 
@@ -247,6 +266,33 @@ bool tmnt_wideplay_apply(uint8_t *rom, int len, int extra) {
   if(!addfile(rom,len,0x1B02C,0x00E0,e,"enemy right-edge check")) return false;
   if(!addfile(rom,len,0x1DAB8,0x0010,-e,"enemy range subtract")) return false;
   if(!addfile(rom,len,0x1DABB,0x00E0,2*e,"enemy range limit")) return false;
+
+  /* Boss player-X comparisons.  The original unsigned branches treat a
+   * negative left-extra X as a huge value; converting the branch opcode to
+   * its signed form makes the left extra visible to the boss while leaving
+   * every nonnegative-X (including right-extra) outcome unchanged.  These are
+   * the 31 audited sites; Metalhead, Slash, Rat King and some variants have
+   * not been audited. */
+  static const struct { uint16_t addr; uint8_t oldb, newb; const char *who; } kBossBranches[] = {
+    {0x8145,0x90,0x30,"Baxter"}, {0x8210,0x90,0x30,"Baxter"}, {0x82FF,0x90,0x30,"Baxter"},
+    {0x84A8,0x90,0x30,"Baxter"}, {0x84F0,0x90,0x30,"Baxter"}, {0x892F,0xB0,0x10,"Baxter"},
+    {0x8D50,0x90,0x30,"Krang body"}, {0x8EBB,0x90,0x30,"Krang body"},
+    {0xC0A5,0xB0,0x10,"Tokka"}, {0xC0A9,0xB0,0x10,"Tokka"}, {0xC0AE,0x90,0x30,"Tokka"},
+    {0xC455,0xB0,0x10,"Tokka"},
+    {0xCB7B,0xB0,0x10,"Rahzar"}, {0xCC0C,0xB0,0x10,"Rahzar"}, {0xCC43,0xB0,0x10,"Rahzar"},
+    {0xCCA2,0x90,0x30,"Rahzar"}, {0xCCA6,0x90,0x30,"Rahzar"}, {0xCCAC,0xB0,0x10,"Rahzar"},
+    {0xCE82,0x90,0x30,"Rahzar"}, {0xD6C9,0xB0,0x10,"Rahzar"}, {0xD7C9,0x90,0x30,"Rahzar"},
+    {0xDC47,0xB0,0x10,"Rahzar"},
+    {0xDE20,0x90,0x30,"Rocksteady"}, {0xDE57,0xB0,0x10,"Rocksteady"}, {0xDF28,0xB0,0x10,"Rocksteady"},
+    {0xDF8B,0x90,0x30,"Rocksteady"}, {0xE1FF,0x90,0x30,"Rocksteady"},
+    {0xE98F,0x90,0x30,"Bebop"},
+    {0xF214,0xB0,0x10,"Super Shredder"}, {0xF660,0xB0,0x10,"Super Shredder"},
+    {0xF863,0xB0,0x10,"Super Shredder"}
+  };
+  for(size_t i = 0; i < sizeof kBossBranches / sizeof kBossBranches[0]; i++) {
+    if(!patchbyte(rom,len,5,kBossBranches[i].addr,kBossBranches[i].oldb,
+                  kBossBranches[i].newb,kBossBranches[i].who)) return false;
+  }
 
   return true;
 }

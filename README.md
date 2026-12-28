@@ -24,8 +24,10 @@ background. The background is stored as a 3840x2160 BC7 DDS; the icon is a
 
 *The three geometry options. Left: original 4:3. Middle: the default
 340x224 with the original 7:6 SNES pixel shape. Right: 398x224 square pixels,
-selectable with `SquarePixels = 1`. Both 16:9 pictures fill the screen; the
-right one shows more background but makes the same art about 14% narrower.
+selectable with `SquarePixels = 1`. Both 16:9 pictures fill the screen by
+default; the right one shows more background but makes the same art about 14%
+narrower. `IntegerScale` instead centers the 398x224 picture in whole-pixel
+multiples with narrow side bars.
 More in [docs/GAME-NOTES.md](docs/GAME-NOTES.md).*
 
 ![A 340x224 wide-playfield frame written by the PS5 title](docs/screenshot-wide-340.png)
@@ -66,10 +68,10 @@ Krang save state. The image is centered with narrow side bars.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.2**. Source:
+- Title ID **PPSA99452**, version **1.3.3**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.2](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.2).
-  [Release notes](docs/release-notes-v1.3.2.md).
+  Release: [v1.3.3](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.3).
+  [Release notes](docs/release-notes-v1.3.3.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -110,10 +112,10 @@ Krang save state. The image is centered with narrow side bars.*
   camera. Scene 8/Krang's left 42/71 pixels now show the real Mode-7 city
   background; scene 1's boss bar was captured and the scene is clearable with
   normal inputs at both wide widths. Consecutive scene starts with a zero
-  room-load camera are unchanged. Boss scripts and unforced hover positions
-  remain untouched. On 10.0.0.213 it auto-updated from v1.3.0 to v1.3.1; a
-  host Krang-boss save state loaded through the menu showed the left
-  background on the PS5.
+  room-load camera are unchanged. v1.3.3 later adds the signed boss branches;
+  the remaining boss-script holes are listed below. On 10.0.0.213 it
+  auto-updated from v1.3.0 to v1.3.1; a host Krang-boss save state loaded
+  through the menu showed the left background on the PS5.
 - v1.3.2 adds integer scaling for the 398x224 square-pixel wide picture and a
   Restart Title action on the Video page. The action re-execs the title and
   applies Widescreen/SquarePixels settings without quitting; Cross must be
@@ -122,6 +124,11 @@ Krang save state. The image is centered with narrow side bars.*
   integer scaling, Restart Title re-execed, and loading a Krang save state
   showed the integer-fit 398x224 frame. The settings were restored and the
   console left at home.
+- v1.3.3 converts 31 unsigned boss player-X comparisons to signed branches.
+  A forced stage-1 Baxter now sets its boss bar and fights while the player is
+  in the left extra; scene 1 and scene 8 host clears still pass. The 31 sites
+  cover Baxter, Krang body, Tokka, Rahzar, Rocksteady, Bebop and Super
+  Shredder. Metalhead, Slash, Rat King and some variants are not audited yet.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -198,9 +205,11 @@ Krang save state. The image is centered with narrow side bars.*
   instead of hidden off-screen. Keeping the original spawn/cull behavior is
   deliberate: a wider cull could leave a wave object alive after it drifted
   out of range and lock the camera.
-- The game's fixed boss scripts are untouched. Some bosses may not reach a
-  player standing in the extra strip; a forced alternate stage-1 boss that
-  hovers at X=-52/-71 is still beyond the widened left wall (-18/-47).
+- Boss player-X checks are signed at the 31 audited branches in v1.3.3. A
+  forced stage-1 Baxter now activates and fights from the left extra. The
+  unlisted bosses (Metalhead, Slash, Rat King), Rocksteady's non-branch
+  midpoint check and some variants are still unpatched; other unsigned checks
+  can still make a boss ignore a player in the extra strip.
 - The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
   so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.
@@ -218,11 +227,11 @@ Krang save state. The image is centered with narrow side bars.*
   joins, independent attacks, the stage-9 two-way room and two-pad menu open
   were also checked. v1.3.1 restores the scene-8/Krang left background. The
   full campaign, every boss and 2P on the console are still not automated;
-  boss-script AI is untouched, so a forced alternate boss can still sit beyond
-  the widened wall. A title-start host campaign cleared scenes 1–3 and reached
-  the scene-4 Technodrome Shredder room, where the bot lacks the required
-  grab/throw; a 4:3 control stalls at the same room. P2 at turtle select works
-  when 2 PLAYERS is chosen on the title menu. See
+  the boss branches cover the audited sites but not every boss. The throw-bot
+  host campaign now clears scenes 1–8 from the title; it stalls in scene 9
+  under the campaign route, while scene 9 clears when started directly. This
+  is a test-bot route blocker, not an observed wideplay failure. P2 at turtle
+  select works when 2 PLAYERS is chosen on the title menu. See
   [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR

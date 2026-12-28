@@ -70,6 +70,12 @@ the enemies are rendered across the wide playfield.*
   24,138,145-byte ZIP's Ed25519 signature passed, the title files were
   replaced, and after restarting the log reports v1.2.0 is the latest. The
   ROM's CRC32 and the existing `tmnt.ini` were unchanged.
+- Verified on the console through Remote Play: L3+Touchpad opened the START
+  MENU, Player 1 Controls listed all 12 defaults, Jump was rebound to L3 and
+  saved to `controls.ini`, and RESET TO DEFAULTS restored it. Options (Start)
+  moved from the attract screen to turtle select and into the level; scene 1
+  then rendered at 340x224 widescreen. The actual console captures are in
+  `../ps5_shots/v1.2.0-*.png` (outside the public tree).
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

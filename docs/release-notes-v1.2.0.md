@@ -58,9 +58,12 @@ cutscenes and scene cards still use the 4:3 geometry.
 - The menu was rendered at 398x224 from the title's own drawing code on the
   host, and its open/navigation/rebind/save/load paths were exercised in the
   host test.
-- v1.2.0 was installed and launched on the PS5 at 10.0.0.213. The log lists
-  `P1 Jump=CROSS Attack=SQUARE Select=TOUCHPAD Start=OPTIONS ...`, reports
-  version 1.2.0, dismisses the launch picture, and runs the update check.
+- The START MENU was verified on the PS5 itself through Remote Play:
+  L3+Touchpad opened it, Player 1 Controls showed the 12 defaults, Jump was
+  rebound to L3 and written to `controls.ini`, then RESET TO DEFAULTS restored
+  it. Options (Start) moved from the attract screen to turtle select and into
+  the level; scene 1 rendered at 340x224 widescreen. The console log lists
+  `P1 ... Select=TOUCHPAD Start=OPTIONS ...` and version 1.2.0.
 - The signed auto-update was tested end to end on the PS5 at 10.0.0.213 with a
   temporary v1.1.4 build. It found the published v1.2.0 release, downloaded
   the 24,138,145-byte ZIP, passed signature verification, replaced the title

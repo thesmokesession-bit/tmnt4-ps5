@@ -49,6 +49,11 @@ the enemies are rendered across the wide playfield.*
 *Scene 8/Krang at 340x224 after the v1.3.1 left-extra fix. The 42 left pixels
 are the game's own Mode-7 city background instead of the former black strip.*
 
+![The same Krang boss room on the PS5](docs/boss-krang-wide-ps5.png)
+
+*The PS5 at 10.0.0.213 showing the same boss room after loading a host save
+state through the START MENU. The left background is present.*
+
 ## Status
 
 - Title ID **PPSA99452**, version **1.3.1**. Source:
@@ -96,7 +101,9 @@ are the game's own Mode-7 city background instead of the former black strip.*
   background; scene 1's boss bar was captured and the scene is clearable with
   normal inputs at both wide widths. Consecutive scene starts with a zero
   room-load camera are unchanged. Boss scripts and unforced hover positions
-  remain untouched.
+  remain untouched. On 10.0.0.213 it auto-updated from v1.3.0 to v1.3.1; a
+  host Krang-boss save state loaded through the menu showed the left
+  background on the PS5.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

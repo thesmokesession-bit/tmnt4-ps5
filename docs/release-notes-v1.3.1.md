@@ -51,7 +51,13 @@ automated run; see `docs/VALIDATION-host.md` for the scene sweep and 2P tests.
 - Host: the scene-8 Krang frame and the forced stage-1 wall tests described
   above; all ten scene starts booted without faults. No changes to scene
   starts with `$1846=0`.
-- PS5 verification is recorded in the release body after the update test.
+- PS5: v1.3.0 auto-updated to v1.3.1 through the signed updater (24,152,158-byte
+  ZIP, signature passed; appmeta copy 0/3, loader re-register needed). After a
+  restart the log reports `version 1.3.1` and `v1.3.1 is the latest`. A host
+  save state at the scene-8 Krang boss was loaded through slot 1 on the PS5 and
+  the frame showed the widened left background; capture:
+  `docs/boss-krang-wide-ps5.png`. The test state was removed, the title
+  re-registered, and the console left at the home screen.
 
 ## Release asset
 

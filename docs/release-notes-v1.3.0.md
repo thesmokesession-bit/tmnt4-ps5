@@ -4,6 +4,24 @@ v1.3.0 grows the START MENU into a complete settings and QA surface, adds
 save states, rewind and scene select, brings in DualSense features, CRT video
 options and clearer update handling, and verifies the new path on the PS5.
 
+## Screens
+
+![START MENU](start-menu.png)
+
+*The START MENU on the PS5.*
+
+![Player 1 controls](start-menu-controls.png)
+
+*The Player 1 controls page, including face-button glyphs.*
+
+![Updates page](start-menu-updates.png)
+
+*The Updates page with the released version status.*
+
+![What's New](start-menu-whatsnew.png)
+
+*The scrollable What's New page.*
+
 ## START MENU
 
 - The menu is still opened with **L3+Touchpad**, but now either connected pad
@@ -94,6 +112,14 @@ options and clearer update handling, and verifies the new path on the PS5.
   - The Updates page showed the latest release status; a manual check ran
     again and logged the result. What's New displayed the notes file.
   - The prior v1.2.0 update already proved the signed ZIP install path.
+  - A temporary v1.2.1 build (same v1.3.0 code, version lowered) was installed
+    and used to test the new updater against the published v1.3.0 release. The
+    Updates page showed 23% → 81% → "Installing v1.3.0...", then
+    "v1.3.0 installed - restart to play". The log shows the 24,151,826-byte ZIP
+    downloaded, SHA-256 verified, the signature accepted, title files replaced,
+    and `appmeta` copy attempted (0 copied, 3 failed; the loader must
+    re-register). After restart the log reports `version 1.3.0` and
+    `v1.3.0 is the latest (this build is 1.3.0)`.
 - Host tests: a two-pad test verified that P2 can open the menu (active pad 1)
   and that the latch does not immediately reopen while held. The existing
   host test covers the two-player join and both players in the wide frame.

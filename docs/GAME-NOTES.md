@@ -86,3 +86,33 @@ about 398 pixels wide, so the port uses **398x224** (71 extra each side). That
 shows 58 more pixels of background across the screen, but the same art is
 about 14% narrower relative to its height than a 4:3 TV showed it. Set
 `SquarePixels = 1` in `tmnt.ini` to choose it.
+
+
+## Port front-end additions (v1.3.0)
+
+- **START MENU** is a separate 398x224 frame. Any pad opens it with
+  L3+Touchpad; the opener drives the menu. Pages: Save/Load, P1/P2 Controls,
+  Video, Audio, Gameplay, Updates and What's New.
+- **Bindings:** `controls.ini`, one line per player/SNES button. Face buttons,
+  Options, touchpad, L1/R1, L3/R3, D-pad and L2/R2 are allowed. Create is
+  system-reserved. The capture code uses negative binding values for L2/R2;
+  only `-1` means cancel.
+- **Options:** `tmnt.ini` holds Widescreen, SquarePixels, Volume, AutoUpdate,
+  CrtFilter, ScanlineStrength, Rumble, Rewind, AdaptiveTriggers, StartScene
+  and AutoTest. Widescreen/SquarePixels are read when the ROM is patched, so
+  those two are next-launch.
+- **Save states:** raw LakeSnes state (264,938 bytes at this ROM/core), one
+  file per slot in `/app0/saves/state1.sav`…`state4.sav`. Loading calls
+  `tmnt_wide_state_loaded` and clears the rewind ring.
+- **Rewind:** 150 snapshots, one every 4 frames (about 10 seconds / 38 MiB).
+  Held on L3+R3; while held, a step loads the previous snapshot and runs one
+  no-input frame to redraw. No recording happens while the chord is held.
+- **Start Scene:** at mode 6/select 5/transition, writes RAM `$82` to scene-1.
+  This is the same turtle-select hook T-Man's port uses.
+- **Updater UX:** status/progress is stored behind a mutex in
+  `ps5_update.c`; the menu polls it. A successful install tries to copy the
+  new icon/background DDS files into `/user/appmeta/PPSA99452`; the title
+  sandbox normally refuses that, so the loader may need a re-register.
+- **Still game-side open:** boss-room columns that the game never loaded remain
+  a bare edge; boss scripts are untouched; a full-campaign console run is not
+  automated.

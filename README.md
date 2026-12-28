@@ -80,9 +80,11 @@ the enemies are rendered across the wide playfield.*
   PS5 at 10.0.0.213, Remote Play exercised P1 and P2 controls pages, L2 binding
   (then reset), save/load slot 1, 10-second L3+R3 rewind, start-scene select,
   CRT/scanline and volume changes, rumble/adaptive-trigger toggles, the manual
-  update check, and the What's New page. Switching the menu to P2 as opener was
-  unit-tested with two simulated pads; only one physical pad was available for
-  the console run.
+  update check, and the What's New page. A temporary v1.2.1 build installed the
+  published v1.3.0 over itself through the new updater, then reported
+  `version 1.3.0` and `v1.3.0 is the latest` after restart. Switching the menu
+  to P2 as opener was unit-tested with two simulated pads; only one physical
+  pad was available for the console run.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -234,6 +236,15 @@ moves as an extra input. Hold **L3+R3** in play to rewind (about 10 seconds).
 
 *The controls page lists all 12 SNES buttons and their current PS5 bindings,
 including L2/R2.*
+
+![The Updates page](docs/start-menu-updates.png)
+
+*The Updates page shows the live signed-update status, Check for Updates and
+What's New.*
+
+![What's New](docs/start-menu-whatsnew.png)
+
+*What's New is scrollable. The notes ship in `whatsnew.txt`.*
 
 ## Auto-updates
 

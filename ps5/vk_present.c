@@ -321,6 +321,12 @@ int tmnt_vk_present_frame(TmntVk *v, const void *pixels, int width, int height, 
     int32_t h1 = (int32_t)v->extent_h, w1 = h1 * 8 / 7;
     if (w1 > (int32_t)v->extent_w) { w1 = (int32_t)v->extent_w; h1 = w1 * 7 / 8; }
     dw = w1; dh = h1; dx = ((int32_t)v->extent_w - dw) / 2; dy = ((int32_t)v->extent_h - dh) / 2;
+  } else if (aspect == 3) { /* integer fit (square-pixel 398x224 wide frames) */
+    int32_t k = (int32_t)v->extent_w / width;
+    if (k > (int32_t)v->extent_h / height) k = (int32_t)v->extent_h / height;
+    if (k < 1) k = 1;
+    dw = (int32_t)width * k; dh = (int32_t)height * k;
+    dx = ((int32_t)v->extent_w - dw) / 2; dy = ((int32_t)v->extent_h - dh) / 2;
   }
   VkImageBlit bl; memset(&bl, 0, sizeof bl);
   bl.srcSubresource.aspectMask = bl.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;

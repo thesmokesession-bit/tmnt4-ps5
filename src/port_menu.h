@@ -18,6 +18,7 @@ typedef struct {
   bool (*save_state)(int slot);
   bool (*load_state)(int slot);
   bool (*restart_scene)(void);
+  bool (*restart_title)(void);
   void (*check_updates)(void);
   const char *(*update_status)(void);
   const char *(*whats_new)(void);

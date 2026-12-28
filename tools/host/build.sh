@@ -15,4 +15,7 @@ cc -O2 -I"$root/src" -I"$root/src/snes" \
 cc -O2 -I"$root/src" -I"$root/tools/host/sdlstub" -DTMNT_APP_DIR='"/tmp"' \
   "$root/tools/host/tmnt_test_menu_two_pads.c" "$root/src/port_menu.c" \
   "$root/src/port_settings.c" -o /tmp/tmnt_test_menu_two_pads
-echo "Built /tmp/tmnt_test_campaign, /tmp/tmnt_test_fullcamp, /tmp/tmnt_test_2p_full and /tmp/tmnt_test_menu_two_pads"
+cc -O2 -I"$root/src" -I"$root/tools/host/sdlstub" -DTMNT_APP_DIR='"/tmp"' \
+  "$root/tools/host/tmnt_test_video_menu.c" "$root/src/port_menu.c" \
+  "$root/src/port_settings.c" -o /tmp/tmnt_test_video_menu
+echo "Built host tests: campaign, fullcamp, 2p, menu and video menu"

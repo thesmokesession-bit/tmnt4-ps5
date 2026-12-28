@@ -109,6 +109,7 @@ static struct {
   int whats_scroll;
   bool wait_release;
   bool need_sync;
+  bool restart_confirm;
   uint32_t prev;
   char status[64];
 } g_menu;
@@ -405,6 +406,7 @@ void PortMenu_Open(void) {
   g_menu.capture_action = -1;
   g_menu.wait_release = false;
   g_menu.need_sync = true;
+  g_menu.restart_confirm = false;
   g_menu.prev = 0;
   g_menu.status[0] = 0;
 }
@@ -437,6 +439,7 @@ static void start_page(int page) {
   g_menu.page = page;
   g_menu.row = 0;
   g_menu.wait_release = true;
+  g_menu.restart_confirm = false;
   g_menu.status[0] = 0;
   if(page == PAGE_WHATSNEW) g_menu.whats_scroll = 0;
 }
@@ -519,22 +522,27 @@ static void draw_video(void) {
   draw_background();
   draw_header(kPageTitles[PAGE_VIDEO]);
   static const char *const labels[] = {
-    "WIDESCREEN*", "SQUARE PIXELS*", "CRT FILTER", "SCANLINE STRENGTH"
+    "WIDESCREEN*", "SQUARE PIXELS*", "CRT FILTER", "SCANLINE STRENGTH",
+    "INTEGER SCALING", "RESTART TITLE"
   };
-  char values[4][24];
+  char values[6][28];
   snprintf(values[0], sizeof values[0], "%s", g_settings.widescreen ? "ON" : "OFF");
   snprintf(values[1], sizeof values[1], "%s", g_settings.square_pixels ? "398x224" : "340x224");
   snprintf(values[2], sizeof values[2], "%s",
            g_settings.crt_filter == 0 ? "OFF" : g_settings.crt_filter == 1 ? "SCANLINES" : "SOFT CRT");
   snprintf(values[3], sizeof values[3], "%d%%", g_settings.scanline_strength);
-  for(int i = 0; i < 4; i++) {
-    int y = 48 + i * 20;
+  snprintf(values[4], sizeof values[4], "%s%s", g_settings.integer_scale ? "ON" : "OFF",
+           g_settings.integer_scale && !g_settings.square_pixels ? " (SQUARE)" : "");
+  snprintf(values[5], sizeof values[5], "%s", "");
+  for(int i = 0; i < 6; i++) {
+    int y = 40 + i * 16;
     if(g_menu.row == i) draw_highlight(y, 11);
     draw_text(labels[i], 20, y, g_menu.row == i ? COL_SEL : COL_TEXT);
     draw_text_right(values[i], PORT_MENU_WIDTH - 24, y, g_menu.row == i ? COL_SEL : COL_DIM);
   }
-  draw_text("* TAKES EFFECT AT THE NEXT LAUNCH.", 20, 134, COL_WARN);
-  draw_text("HDR OFF: PS5 TONE MAPS THE SDR 4K PICTURE.", 20, 148, COL_DIM);
+  draw_text("* NEXT LAUNCH. RESTART TITLE APPLIES IT NOW.", 20, 136, COL_WARN);
+  draw_text("INTEGER SCALING NEEDS SQUARE PIXELS.", 20, 150, COL_DIM);
+  draw_text("HDR OFF: PS5 TONE MAPS THE SDR 4K PICTURE.", 20, 164, COL_DIM);
   draw_status();
   draw_footer("CROSS/LEFT/RIGHT: CHANGE   CIRCLE: BACK");
 }
@@ -713,6 +721,7 @@ static void adjust_value(int page, int row, int delta) {
       if(g_settings.scanline_strength < 0) g_settings.scanline_strength = 0;
       if(g_settings.scanline_strength > 100) g_settings.scanline_strength = 100;
     }
+    else if(row == 4) g_settings.integer_scale = !g_settings.integer_scale;
     save_tmnt_settings();
     break;
   case PAGE_AUDIO: {
@@ -741,7 +750,7 @@ static int page_rows(int page) {
   switch(page) {
   case PAGE_MAIN: return 8;
   case PAGE_STATES: return 3;
-  case PAGE_VIDEO: return 4;
+  case PAGE_VIDEO: return 6;
   case PAGE_AUDIO: return 1;
   case PAGE_GAMEPLAY: return 4;
   case PAGE_UPDATES: return 3;
@@ -787,6 +796,22 @@ static void activate_row(void) {
     }
     break;
   case PAGE_VIDEO:
+    if(g_menu.row == 5) {
+      if(g_menu.restart_confirm) {
+        g_menu.restart_confirm = false;
+        if(!g_host || !g_host->restart_title) set_status("RESTART UNAVAILABLE");
+        else if(g_host->restart_title()) set_status("RESTARTING...");
+        else set_status("RESTART FAILED");
+      } else if(g_host && g_host->restart_title) {
+        g_menu.restart_confirm = true;
+        set_status("PRESS CROSS AGAIN TO RESTART");
+      } else {
+        set_status("RESTART UNAVAILABLE");
+      }
+    } else {
+      adjust_value(PAGE_VIDEO, g_menu.row, 1);
+    }
+    break;
   case PAGE_AUDIO:
   case PAGE_GAMEPLAY:
     adjust_value(g_menu.page, g_menu.row, 1);
@@ -814,6 +839,8 @@ bool PortMenu_Update(SDL_GameController *gc) {
     return false;
   }
   uint32_t pressed = now & ~g_menu.prev;
+  if(pressed && !(pressed & (1u << SDL_CONTROLLER_BUTTON_A)))
+    g_menu.restart_confirm = false;
   if(g_menu.wait_release) {
     if((now & bindable_mask()) == 0) g_menu.wait_release = false;
     g_menu.prev = now;

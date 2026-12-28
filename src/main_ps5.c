@@ -38,6 +38,7 @@ enum { BTN_B, BTN_Y, BTN_SELECT, BTN_START, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGH
 static Snes *g_snes;
 static TmntWide g_wide;
 static uint32_t *g_wide_frame;            /* (256 + 2*PPU_WIDE_MAX) x 240, 0x00RRGGBB */
+static int g_launch_square_pixels;        /* geometry patched at this launch */
 static uint32_t g_4x3_frame[256 * 224];   /* 0x00RRGGBB */
 static uint8_t g_snes_pixels[512 * 480 * 4];
 static SDL_GameController *g_pad[MAX_PADS];
@@ -342,6 +343,15 @@ static const char *host_whats_new(void) {
   return g_whats_buf;
 }
 
+int sceSystemServiceLoadExec(const char *path, const char *const *argv);
+
+static bool host_restart_title(void) {
+  fprintf(stderr, "%s menu: restarting title for geometry\n", kLog);
+  int r = sceSystemServiceLoadExec("/app0/eboot.bin", NULL);
+  fprintf(stderr, "%s menu: title restart returned 0x%x\n", kLog, (unsigned)r);
+  return false;
+}
+
 static void host_check_updates(void) { ps5_update_check_now(); }
 
 static const char *host_update_status(void) {
@@ -355,6 +365,7 @@ static const PortMenuHost g_menu_host = {
   .save_state = host_save_state,
   .load_state = host_load_state,
   .restart_scene = NULL,
+  .restart_title = host_restart_title,
   .check_updates = host_check_updates,
   .update_status = host_update_status,
   .whats_new = host_whats_new,
@@ -605,6 +616,7 @@ static void lightbar_tick(bool menu_open) {
 int main(int argc, char **argv) {
   (void)argc; (void)argv;
   PortSettings_Load();
+  g_launch_square_pixels = g_settings.square_pixels;
   fprintf(stderr, "%s Turtles in Time PS5 - widescreen %d, square pixels %d, volume %d\n",
           kLog, g_settings.widescreen, g_settings.square_pixels, g_settings.volume);
 
@@ -782,7 +794,8 @@ int main(int argc, char **argv) {
       height = 224;
       pitch = (256 + 2 * PPU_WIDE_MAX) * 4;
       pixels = g_wide_frame + (PPU_WIDE_MAX - act);
-      aspect = 0;  /* the frame's own pixel geometry already makes it 16:9 */
+      aspect = (g_settings.integer_scale && g_launch_square_pixels) ? 3 : 0;
+      /* 0 = fill; 3 = integer fit for the square-pixel wide geometry. */
     } else {
       snes_setPixels(g_snes, g_snes_pixels);
       compose_4x3();

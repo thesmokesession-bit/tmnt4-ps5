@@ -56,10 +56,10 @@ state through the START MENU. The left background is present.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.1**. Source:
+- Title ID **PPSA99452**, version **1.3.2**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.1](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.1).
-  [Release notes](docs/release-notes-v1.3.1.md).
+  Release: [v1.3.2](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.2).
+  [Release notes](docs/release-notes-v1.3.2.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -104,6 +104,10 @@ state through the START MENU. The left background is present.*
   remain untouched. On 10.0.0.213 it auto-updated from v1.3.0 to v1.3.1; a
   host Krang-boss save state loaded through the menu showed the left
   background on the PS5.
+- v1.3.2 adds integer scaling for the 398x224 square-pixel wide picture and a
+  Restart Title action on the Video page. The action re-execs the title and
+  applies Widescreen/SquarePixels settings without quitting; Cross must be
+  pressed twice to confirm. CRT/scanline strength and volume remain live.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -138,8 +142,10 @@ state through the START MENU. The left background is present.*
 - DualSense: rumble on damage/death, a lightbar in the selected turtle's colour,
   and adaptive L2/R2 resistance (both configurable in Gameplay).
 - Video: CRT/soft-CRT and scanline filters with adjustable strength, live
-  volume, and 4:3/340x224/398x224 geometry. HDR output is not used; the PS5
-  tone-maps the SDR 4K image.
+  volume, 4:3/340x224/398x224 geometry, integer scaling for the 398x224
+  square-pixel wide mode, and a Restart Title action that applies geometry
+  changes without quitting. HDR output is not used; the PS5 tone-maps the SDR
+  4K image.
 - Signed auto-updates: checks GitHub once per launch, verifies the release ZIP
   with Ed25519, and installs it for the next start. The Updates page shows
   current status, a manual Check for Updates action, download progress and a
@@ -205,8 +211,9 @@ state through the START MENU. The left background is present.*
   when 2 PLAYERS is chosen on the title menu. See
   [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
-- Integer scaling and HDR output are not implemented; 4K is a nearest-neighbour
-  upscale of the SDR SNES picture.
+- HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR
+  SNES picture. Integer scaling is available for the 398x224 square-pixel wide
+  mode in v1.3.2.
 
 ## Installation
 
@@ -245,8 +252,9 @@ It pauses the game and shows a 16:9 menu. The pages are:
   L2 and R2 can be bound; Create is reserved by the PS5. Cross starts a rebind;
   press the new button, or Options+Touchpad to cancel. Circle goes back;
   RESET TO DEFAULTS restores that player.
-- **Video** — widescreen and square-pixel geometry (next launch), CRT filter
-  (off/scanlines/soft CRT), and scanline strength.
+- **Video** — widescreen and square-pixel geometry (next launch), integer
+  scaling for square-pixel wide scenes, CRT filter (off/scanlines/soft CRT),
+  scanline strength, and Restart Title (Cross twice) to apply geometry now.
 - **Audio** — live volume.
 - **Gameplay** — rumble, the rewind buffer, adaptive triggers, and start scene
   (off/1–10, applied at turtle select for a new game).
@@ -305,6 +313,7 @@ later signed releases update automatically.
 |---|---|
 | `Widescreen` | 1 = true wide gameplay in scenes; 0 = original 4:3 with no patches |
 | `SquarePixels` | 0 = 340x224 with original SNES pixel shape; 1 = 398x224 square pixels |
+| `IntegerScale` | 1 = integer-fit wide presentation (set SquarePixels = 1; live) |
 | `Volume` | 0–100 |
 | `AutoUpdate` | 1 = check for a signed update at startup; 0 = off |
 | `CrtFilter` | 0 = off, 1 = scanlines, 2 = soft CRT + scanlines |

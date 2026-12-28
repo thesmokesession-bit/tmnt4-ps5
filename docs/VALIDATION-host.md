@@ -139,3 +139,17 @@ P2 starts with lives 2 and HP 16, has an independent turtle cursor (P2 Right
 changed turtle 1 to 2), and both remain active when P1 confirms the scene. The
 earlier failed sequence used the default 1 PLAYER option, where P2 Start at
 select does nothing. In-game P2 Start joining works independently.
+
+## Video menu (v1.3.2)
+
+`tmnt_test_video_menu` drives the Video page with a stub controller. It starts
+from defaults, navigates to Video, turns Square Pixels and Integer Scaling on,
+and confirms that Restart Title calls the host only on the second Cross. The
+run printed:
+
+```text
+square=1 integer=1 restart_first=0 restart_second=1
+```
+
+The presenter's integer-fit mode (aspect 3) is a centered whole-pixel fit; the
+PS5 result is recorded in the v1.3.2 release notes.

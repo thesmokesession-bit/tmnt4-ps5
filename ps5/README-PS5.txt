@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.1
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.2
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -12,6 +12,8 @@ What it does
  - 3840x2160 at 60 Hz, nearest-neighbour, through Vulkan/RADV.
  - v1.3.1: left extra measured from the level origin; scene 8/Krang's loaded
    left background is no longer masked. Boss scripts remain untouched.
+ - v1.3.2: IntegerScale for square-pixel 398x224 wide scenes, and Restart
+   Title in the Video page to apply Widescreen/SquarePixels without quitting.
  - One or two players. In play, press Start on a second controller, choose a
    turtle, then press Start again.
  - Original 4:3 pixel shape by default (340x224 wide picture). Set
@@ -72,9 +74,10 @@ Start menu (L3 + Touchpad)
    DEFAULTS restores that player's original bindings.
  - In a binding, press the button you want; L2/R2 are supported. Create is a
    PS5 system button and is not exposed to games. Options+Touchpad cancels.
- - Video: Widescreen and SquarePixels (both need a restart), CrtFilter and
-   ScanlineStrength (live). Audio: Volume (live). Gameplay: Rumble, Rewind,
-   AdaptiveTriggers, StartScene.
+ - Video: Widescreen and SquarePixels (both need a restart), IntegerScale
+   (square-pixel wide scenes), CrtFilter and ScanlineStrength (live), and
+   Restart Title (Cross twice) to apply geometry now. Audio: Volume (live).
+   Gameplay: Rumble, Rewind, AdaptiveTriggers, StartScene.
  - Updates: AutoUpdate, Check for Updates, live updater status, and What's New.
  - Bindings go to controls.ini next to eboot.bin. The title loads it on every
    launch; a missing or partial file uses the defaults.
@@ -123,11 +126,11 @@ Known limits
  - Full-campaign/all-boss/P2 console automation is still not complete; the
    scene-select, save-state and rewind menu aids are included to make that
    validation easier.
- - Create cannot be bound; integer scaling and HDR output are not implemented.
+ - Create cannot be bound; HDR output is not implemented.
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.1)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.2)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)

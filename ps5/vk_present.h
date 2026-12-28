@@ -20,7 +20,7 @@ typedef struct TmntVk {
  * else prefer a mode near this refresh at the chosen resolution. */
 int tmnt_vk_present_init(TmntVk *v, uint32_t want_hz, uint32_t want_w, uint32_t want_h);
 /* Upload a width x height ARGB8888 frame (row pitch in bytes) and present it.
- * aspect: 0 = fill the screen, 1 = 4:3 fit, 2 = 8:7 fit (SNES pixel aspect). */
+ * aspect: 0 = fill, 1 = 4:3 fit, 2 = 8:7 fit, 3 = integer fit. */
 int tmnt_vk_present_frame(TmntVk *v, const void *pixels, int width, int height,
                          int pitch, int aspect);
 void tmnt_vk_present_destroy(TmntVk *v);

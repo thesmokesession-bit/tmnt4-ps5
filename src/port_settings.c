@@ -19,6 +19,7 @@ void PortSettings_Default(void) {
   memset(&g_settings, 0, sizeof g_settings);
   g_settings.widescreen = 1;
   g_settings.square_pixels = 0;
+  g_settings.integer_scale = 0;
   g_settings.volume = 80;
   g_settings.auto_update = 1;
   g_settings.auto_test = 0;
@@ -55,6 +56,7 @@ void PortSettings_Load(void) {
     while(*val == ' ' || *val == '\t') val++;
     if(!strcmp(key, "Widescreen")) g_settings.widescreen = clamp_int(val, g_settings.widescreen, 0, 1);
     else if(!strcmp(key, "SquarePixels")) g_settings.square_pixels = clamp_int(val, g_settings.square_pixels, 0, 1);
+    else if(!strcmp(key, "IntegerScale")) g_settings.integer_scale = clamp_int(val, g_settings.integer_scale, 0, 1);
     else if(!strcmp(key, "Volume")) g_settings.volume = clamp_int(val, g_settings.volume, 0, 100);
     else if(!strcmp(key, "AutoTest")) g_settings.auto_test = clamp_int(val, g_settings.auto_test, 0, 1);
     else if(!strcmp(key, "AutoUpdate")) g_settings.auto_update = clamp_int(val, g_settings.auto_update, 0, 1);
@@ -83,6 +85,10 @@ static int write_settings(const char *path) {
     "# Width is patched into the ROM at launch, so a change needs a restart.\n"
     "SquarePixels = %d\n"
     "\n"
+    "# 1 = integer-scaled presentation for square-pixel wide scenes (needs a\n"
+    "# 398x224 launch, so set SquarePixels=1 and restart).\n"
+    "IntegerScale = %d\n"
+    "\n"
     "# Volume: 0..100\n"
     "Volume = %d\n"
     "\n"
@@ -107,6 +113,7 @@ static int write_settings(const char *path) {
     "AutoTest = %d\n",
     g_settings.widescreen ? 1 : 0,
     g_settings.square_pixels ? 1 : 0,
+    g_settings.integer_scale ? 1 : 0,
     g_settings.volume,
     g_settings.auto_update ? 1 : 0,
     g_settings.crt_filter,

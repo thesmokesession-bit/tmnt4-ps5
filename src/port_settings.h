@@ -7,6 +7,7 @@
 typedef struct {
   int widescreen;          /* 1 = true wide scenes; 0 = 4:3 (next launch) */
   int square_pixels;       /* 1 = 398x224 square pixels; 0 = 340x224 (next launch) */
+  int integer_scale;       /* integer presentation (square-pixel wide scenes) */
   int volume;              /* 0..100 */
   int auto_update;         /* check GitHub once at startup */
   int auto_test;           /* development aid only */

@@ -1,24 +1,24 @@
-TURTLES IN TIME PS5 - 1.3.1
+TURTLES IN TIME PS5 - 1.3.2
 
-BOSS ROOMS
-- Left extra background now uses the level
-  origin. Scene 8/Krang and the forced stage-1
-  boss show the correct left strip.
-- The game-side left wall now lets players
-  enter that strip (24-N, N=42/71).
-- Other scene starts are unchanged; scene 8
-  was the only story start with a nonzero
-  scene-start camera.
+VIDEO
+- New INTEGER SCALING option for square-pixel
+  wide scenes (398x224). It fits whole-pixel
+  multiples with small side bars.
+- New RESTART TITLE action in the Video page:
+  apply Widescreen/SquarePixels changes
+  without quitting. Press Cross twice to
+  confirm.
+- CRT filters, scanline strength and volume
+  stay live; HDR remains tone-mapped.
 
-1.3.0
-- Full START MENU, save states, rewind,
-  start-scene select, DualSense, CRT/scanlines
-  and updater status/progress.
-- Boss bar and a clean scene-1 clear were
-  captured by the host campaign bot; all ten
-  scenes booted in wide mode.
+1.3.1
+- Boss-room left extra now follows the level
+  origin; scene 8/Krang and the forced stage-1
+  boss show the real left background.
+- The player wall now enters the widened
+  strip.
 
-Known limit: boss scripts are still untouched;
-a forced alternate stage-1 boss can sit beyond
-the widened left wall. A full campaign is not
-yet one automated run.
+Known limit: boss scripts still have unpatched
+player-X checks; a forced hover boss can sit
+outside the wall. A full campaign run is still
+blocked by the Shredder throw fight.

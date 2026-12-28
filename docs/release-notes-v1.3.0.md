@@ -93,9 +93,7 @@ options and clearer update handling, and verifies the new path on the PS5.
   - Opened both player controls pages; P2's page showed the same 12 defaults.
   - The Updates page showed the latest release status; a manual check ran
     again and logged the result. What's New displayed the notes file.
-  - The prior v1.2.0 update already proved the signed ZIP install path. The
-    v1.3.0 release was later used for a fresh end-to-end update test from a
-    temporary v1.2.1 build (see the final verification bullet).
+  - The prior v1.2.0 update already proved the signed ZIP install path.
 - Host tests: a two-pad test verified that P2 can open the menu (active pad 1)
   and that the latch does not immediately reopen while held. The existing
   host test covers the two-player join and both players in the wide frame.
@@ -109,3 +107,9 @@ options and clearer update handling, and verifies the new path on the PS5.
 Unzip the release and replace the title files in `PPSA99452`, keeping your
 `rom/tmnt4.sfc`, `tmnt.ini`, `controls.ini` and `saves/`. The v1.3.0 ZIP is
 signed by the key whose public half is `docs/tmnt-update-key.pub`.
+
+## Release asset
+
+- ZIP: `TMNTIV-TurtlesInTime-PS5-1.3.0.zip`
+- SHA-256: `2c0224372315da878db784bc8ddc951edbdc624671eebfd1c922b5e8f44c8bc6`
+- Signature: `TMNTIV-TurtlesInTime-PS5-1.3.0.zip.ed25519`

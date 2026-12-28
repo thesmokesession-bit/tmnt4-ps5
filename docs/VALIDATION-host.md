@@ -105,3 +105,37 @@ cleaned up without enabling owner access.
 - Preloading the left columns of a boss room that the game never loaded
   (scene 8).
 - P2 gameplay on a physical console.
+
+## Title-start campaign (one run, no scene hook)
+
+`tmnt_test_fullcamp --want 71 --title --frames 400000 --god --keep-p1
+--immortal --weak --log-every 5000` starts at the title and clears scenes in
+order:
+
+| Run | scene 1 clear | scene 2 clear | scene 3 clear | stuck |
+|---|---:|---:|---:|---|
+| weak + immortal | 12,833 | 20,211 | 28,064 | from 38,351 |
+| no weak + immortal | 14,955 | 38,075 | 59,184 | from 79,297 |
+| no weak, god only | 14,955 | 38,075 | 59,184 | same |
+
+The runs reach scene 4 (Technodrome), clear its first two segments and stop in
+the Shredder room where soldiers must be thrown at him. `$1BC8` stays 0 there;
+the scene-4 camera is `$17A4=0x027F` initially and oscillates `$21F..$2FF`. The
+bot has no grab/throw policy. T-Man's own build notes report the same coverage
+stop. A 4:3 control started at scene 4 reaches the same room and also does not
+clear it, so this is a bot/strategy limit, not a wide-screen fault. Scenes 5–10
+were not reached in one title-start run.
+
+All these runs kept `wideExtra=71` while in play, with no crash and no wide=0
+sample. The "god" aid in the public harness refills P1 only; the earlier
+generic P1/P2 refill was found to wake the inactive P2 block, so it is not used
+for the campaign claim.
+
+## P2 at turtle select
+
+The select-screen join works when the title's **2 PLAYERS** option is chosen:
+P1 moves Down to 2 PLAYERS, Start, then at turtle select `$56=1` and `$E0=1`;
+P2 starts with lives 2 and HP 16, has an independent turtle cursor (P2 Right
+changed turtle 1 to 2), and both remain active when P1 confirms the scene. The
+earlier failed sequence used the default 1 PLAYER option, where P2 Start at
+select does nothing. In-game P2 Start joining works independently.

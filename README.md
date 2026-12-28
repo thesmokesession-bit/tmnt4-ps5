@@ -199,7 +199,11 @@ state through the START MENU. The left background is present.*
   were also checked. v1.3.1 restores the scene-8/Krang left background. The
   full campaign, every boss and 2P on the console are still not automated;
   boss-script AI is untouched, so a forced alternate boss can still sit beyond
-  the widened wall. See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
+  the widened wall. A title-start host campaign cleared scenes 1–3 and reached
+  the scene-4 Technodrome Shredder room, where the bot lacks the required
+  grab/throw; a 4:3 control stalls at the same room. P2 at turtle select works
+  when 2 PLAYERS is chosen on the title menu. See
+  [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - Integer scaling and HDR output are not implemented; 4K is a nearest-neighbour
   upscale of the SDR SNES picture.

@@ -5,9 +5,10 @@
  * and logs the game state (mode / stage / camera / flags / boss bar / object
  * slots / wide extra width).  No SDL, no emulator GUI.
  *
- * Build from the repository root:
- *   cc -O2 -I src -I src/snes tools/host/tmnt_test_2p_full.c \
- *      src/snes C files + src/tmnt.c + src/wideplay.c -o /tmp/tmnt_test -lm
+ * Build:
+ *   cc -O2 -I public/src -I public/src/snes /tmp/cb_campaign.c \
+ *      public/src/snes C files public/src/tmnt.c public/src/wideplay.c \
+ *      -o /tmp/cb_campaign -lm
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -274,6 +275,46 @@ static int enemy_hp_sum(void) {
   }
   return n;
 }
+static int gSelect2P;
+static void step(int frames);
+
+static int boot_title_2p(void) {
+  /* Select "2 PLAYERS" in the title menu, then confirm at turtle select.
+   * The working title trace alternates 60 frames of Down and 60 frames of
+   * Start while mode is 2..5; that leaves $56=1 and $E0=1 at the select. */
+  int f = 0;
+  for(; f < 40000; f++) {
+    int md = snes->ram[0x32];
+    uint16_t p1 = 0;
+    if(md < 6 && md >= 2) p1 = (((f / 60) % 2) == 0) ? (1u << BTN_DOWN) : (1u << BTN_START);
+    else if(md < 2) p1 = ((f % 40) < 3) ? (1u << BTN_START) : 0;
+    set_pad(p1, 0);
+    run_frame(gWant);
+    if(md == 6 && snes->ram[0x72] == 5 && snes->ram[0x68]) break;
+  }
+  if(f >= 40000) { fprintf(stderr, "2P title select not reached\n"); return 0; }
+  printf("P2_SELECT_SCREEN f=%d mode=%u $56=%u $E0=%u P1lives=%u P1hp=%u P2lives=%u P2hp=%u P2turtle=%u\n",
+         f, snes->ram[0x32], snes->ram[0x56], snes->ram[0xE0], snes->ram[0x1AA0], snes->ram[0x1AA2],
+         snes->ram[0x1AE0], snes->ram[0x1AE2], snes->ram[0x1ADA]);
+  /* P2 changes its turtle with the D-pad (proves P2 owns a cursor even before play). */
+  for(int i = 0; i < 4; i++) { set_pad(0, 1u << BTN_RIGHT); run_frame(gWant); }
+  step(12);
+  printf("P2_SELECT_AFTER_RIGHT P2turtle=%u\n", snes->ram[0x1ADA]);
+  /* P1 confirms; then tap Start through the scene intro to play. */
+  for(int i = 0; i < 4; i++) { set_pad(1u << BTN_START, 0); run_frame(gWant); }
+  step(12);
+  for(int g = 0; g < 40000; g++) {
+    if(snes->ram[0x32] == 6 && snes->ram[0x68] == 0 && wide.play) return 1;
+    uint16_t p1 = 0;
+    if(snes->ram[0x32] == 6 && snes->ram[0x68] != 0) p1 = ((g % 40) < 3) ? (1u << BTN_START) : 0;
+    else if(snes->ram[0x32] < 6) p1 = ((g % 40) < 3) ? (1u << BTN_START) : 0;
+    set_pad(p1, 0);
+    run_frame(gWant);
+  }
+  fprintf(stderr, "2P title select did not reach play\n");
+  return 0;
+}
+
 static void step(int frames) {
   for(int i = 0; i < frames; i++) { set_pad(0, 0); run_frame(gWant); }
 }
@@ -285,6 +326,7 @@ int main(int argc, char** argv) {
     if(!strcmp(argv[i], "--want") && i + 1 < argc) gWant = atoi(argv[++i]);
     else if(!strcmp(argv[i], "--scene") && i + 1 < argc) scene = atoi(argv[++i]);
     else if(!strcmp(argv[i], "--seed") && i + 1 < argc) gRng = (uint32_t)strtoul(argv[++i], NULL, 0);
+    else if(!strcmp(argv[i], "--select-2p")) gSelect2P = 1;
     else { fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
   }
   int len = 0; uint8_t* rom = read_file(argv[1], &len);
@@ -299,6 +341,65 @@ int main(int argc, char** argv) {
   tmnt_wide_init(&wide, snes);
   set_pad(0, 0);
   printf("cb_2p: want=%d scene=%d\n", gWant, scene);
+  if(gSelect2P) {
+    if(!boot_title_2p()) return 3;
+    state_line("2P SELECT PLAY", 0);
+    printf("P2_AT_PLAY lives=%u hp=%u turtle=%u\n", snes->ram[0x1AE0], snes->ram[0x1AE2], snes->ram[0x1ADA]);
+    int pf = 0;
+    for(; pf < 400; pf++) { set_pad(bot_pad(pf), 0); run_frame(gWant); }
+    state_line("P1 ALONE SELECT2P", pf);
+    /* both hold RIGHT */
+    int x1a = rds16(0x0408), x2a = rds16(0x0478);
+    int sawBoth = 0;
+    for(int i = 0; i < 120; i++) {
+      set_pad(1u << BTN_RIGHT, 1u << BTN_RIGHT);
+      run_frame(gWant);
+      if(rds16(0x0408) > 255 && rds16(0x0478) > 255) sawBoth = 1;
+    }
+    step(20);
+    state_line("BOTH RIGHT", pf);
+    printf("select2p_move: P1 %d -> %d, P2 %d -> %d, bothX>255 seen=%d, wideExtra=%d\n",
+           x1a, rds16(0x0408), x2a, rds16(0x0478), sawBoth, wide.activeExtra);
+    /* attack probes */
+    for(int i = 0; i < 200; i++) { set_pad(bot_pad(pf + i), 0); run_frame(gWant); }
+    pf += 200;
+    state_line("BEFORE PROBES", pf);
+    step(30);
+    int idle1 = snes->ram[0x0416], idle2 = snes->ram[0x0486];
+    int p1s06 = 0, p2s06 = 0;
+    for(int i = 0; i < 40; i++) {
+      uint16_t pad = ((i % 4) < 2) ? (1u << BTN_Y) : 0;
+      set_pad(pad, 0);
+      run_frame(gWant);
+      if(snes->ram[0x0416] == 0x06) p1s06++;
+      if(snes->ram[0x0486] == 0x06) p2s06++;
+    }
+    step(20);
+    printf("P1-only Y: P1 state06=%d, P2 state06=%d (idle %02X/%02X)\n", p1s06, p2s06, idle1, idle2);
+    p1s06 = p2s06 = 0;
+    for(int i = 0; i < 40; i++) {
+      uint16_t pad = ((i % 4) < 2) ? (1u << BTN_Y) : 0;
+      set_pad(0, pad);
+      run_frame(gWant);
+      if(snes->ram[0x0416] == 0x06) p1s06++;
+      if(snes->ram[0x0486] == 0x06) p2s06++;
+    }
+    step(20);
+    printf("P2-only Y: P1 state06=%d, P2 state06=%d\n", p1s06, p2s06);
+    int hp0 = enemy_hp_sum();
+    for(int i = 0; i < 300; i++) {
+      uint16_t a = (1u << BTN_RIGHT) | (((i % 4) < 2) ? (1u << BTN_Y) : 0);
+      uint16_t b = (1u << BTN_RIGHT) | ((((i + 2) % 4) < 2) ? (1u << BTN_Y) : 0);
+      set_pad(a, b); run_frame(gWant);
+      if(rds16(0x0408) > 255 && rds16(0x0478) > 255) sawBoth = 1;
+    }
+    state_line("BOTH ATK", pf);
+    printf("select2p_both_attack: enemy hp %d -> %d, active %d, bothX>255 seen=%d, wideExtra=%d\n",
+           hp0, enemy_hp_sum(), active_enemy_count(), sawBoth, wide.activeExtra);
+    printf("select2p_final: P1lives=%u P1hp=%u P2lives=%u P2hp=%u P1turtle=%u P2turtle=%u\n",
+           snes->ram[0x1AA0], snes->ram[0x1AA2], snes->ram[0x1AE0], snes->ram[0x1AE2], snes->ram[0x1A9A], snes->ram[0x1ADA]);
+    return 0;
+  }
   if(!boot_to_scene(scene, 15000)) return 3;
   state_line("BOOT", 0);
 

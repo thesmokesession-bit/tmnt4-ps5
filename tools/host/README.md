@@ -15,8 +15,10 @@ Run:
 ```sh
 /tmp/tmnt_test_campaign "rom/Teenage Mutant Ninja Turtles IV - Turtles in Time (USA).sfc" \
   --want 71 --scene 1 --frames 30000 --log-every 1000
+/tmp/tmnt_test_fullcamp "rom/Teenage Mutant Ninja Turtles IV - Turtles in Time (USA).sfc" \
+  --want 71 --title --frames 400000 --god --keep-p1 --immortal --weak --log-every 5000
 /tmp/tmnt_test_2p_full "rom/Teenage Mutant Ninja Turtles IV - Turtles in Time (USA).sfc" \
-  --want 71 --scene 1
+  --want 71 --select-2p
 /tmp/tmnt_test_menu_two_pads
 ```
 
@@ -25,7 +27,8 @@ scene, then drives a targeted beat-'em-up bot by reading the object slots.  It
 logs mode, stage, camera, scene-start, boss health (`$1BC8`), object health and
 the wide-extra width.  `--god --keep-p1` are coverage aids; the clean scene-1
 run needs neither.  `tmnt_test_2p_full` joins a second player in play and
-checks both players' independent movement and attacks.  The menu test uses a
+checks both players' independent movement and attacks; `--select-2p` covers
+the 2 PLAYERS title choice and turtle-select join.  The menu test uses a
 small SDL stub to simulate two controllers.
 
 See `docs/VALIDATION-host.md` for the measured results and their limits.

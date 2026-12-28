@@ -1,27 +1,24 @@
-TURTLES IN TIME PS5 - 1.3.0
+TURTLES IN TIME PS5 - 1.3.1
 
-START MENU
-- Video, audio, gameplay, save/load and
-  updates pages.
-- P1/P2 controls, L2/R2 bindings and
-  button glyphs.
-- L3+Touchpad opens it from either
-  player's pad.
+BOSS ROOMS
+- Left extra background now uses the level
+  origin. Scene 8/Krang and the forced stage-1
+  boss show the correct left strip.
+- The game-side left wall now lets players
+  enter that strip (24-N, N=42/71).
+- Other scene starts are unchanged; scene 8
+  was the only story start with a nonzero
+  scene-start camera.
 
-GAMEPLAY
-- Four save-state slots, L3+R3 rewind,
-  start-scene select.
-- Rumble, lightbar and adaptive L2/R2
-  triggers.
-- CRT and scanline filters, and live
-  volume.
+1.3.0
+- Full START MENU, save states, rewind,
+  start-scene select, DualSense, CRT/scanlines
+  and updater status/progress.
+- Boss bar and a clean scene-1 clear were
+  captured by the host campaign bot; all ten
+  scenes booted in wide mode.
 
-UPDATES
-- Signed auto-updates show status and a
-  manual check.
-- Home-screen art refresh is attempted
-  on update.
-
-1.2.0
-- Boss right-edge background fix.
-- Options = Start, touchpad = Select.
+Known limit: boss scripts are still untouched;
+a forced alternate stage-1 boss can sit beyond
+the widened left wall. A full campaign is not
+yet one automated run.

@@ -44,12 +44,17 @@ autotest.*
 *Two players after joining in play (host harness, 398x224). Both players and
 the enemies are rendered across the wide playfield.*
 
+![Scene 8 Krang boss with the left extra now visible](docs/boss-krang-wide.png)
+
+*Scene 8/Krang at 340x224 after the v1.3.1 left-extra fix. The 42 left pixels
+are the game's own Mode-7 city background instead of the former black strip.*
+
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.0**. Source:
+- Title ID **PPSA99452**, version **1.3.1**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.0).
-  [Release notes](docs/release-notes-v1.3.0.md).
+  Release: [v1.3.1](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.1).
+  [Release notes](docs/release-notes-v1.3.1.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -85,6 +90,13 @@ the enemies are rendered across the wide playfield.*
   `version 1.3.0` and `v1.3.0 is the latest` after restart. Switching the menu
   to P2 as opener was unit-tested with two simulated pads; only one physical
   pad was available for the console run.
+- v1.3.1 fixes the last left-edge boss-room case. The PPU and game-side wall
+  now measure the left extra from the level origin instead of the room-load
+  camera. Scene 8/Krang's left 42/71 pixels now show the real Mode-7 city
+  background; scene 1's boss bar was captured and the scene is clearable with
+  normal inputs at both wide widths. Consecutive scene starts with a zero
+  room-load camera are unchanged. Boss scripts and unforced hover positions
+  remain untouched.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -149,16 +161,19 @@ the enemies are rendered across the wide playfield.*
   scene start. At the very start of a scene the left extra can be black, like
   the edge of a level; it fills once the camera has advanced into the stage.
   The right stream lead is rendered at the scene-end camera lock too (the
-  stage-1 end lock was checked at 340x224), instead of being masked. Boss rooms
-  that start with unloaded left columns still show that bare edge; preloading
-  those columns is a game-data/VRAM task that is not in this release.
+  stage-1 end lock was checked at 340x224), instead of being masked. Since
+  v1.3.1 the left extra is measured from the level origin rather than the
+  room-load camera, so scene 8/Krang's already-loaded left art is shown too;
+  the only story scene with a nonzero camera start is scene 8. A room that
+  genuinely starts at camera 0 still has no left extra.
 - Enemies still spawn at the game's original 288-pixel point; at the widest
   setting that can be a short distance inside the picture at the right edge
   instead of hidden off-screen. Keeping the original spawn/cull behavior is
   deliberate: a wider cull could leave a wave object alive after it drifted
   out of range and lock the camera.
-- The game's fixed boss scripts are untouched. Some boss rooms may not let a
-  boss reach a player standing in the extra strip.
+- The game's fixed boss scripts are untouched. Some bosses may not reach a
+  player standing in the extra strip; a forced alternate stage-1 boss that
+  hovers at X=-52/-71 is still beyond the widened left wall (-18/-47).
 - The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
   so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.
@@ -174,9 +189,10 @@ the enemies are rendered across the wide playfield.*
   a targeted bot cleared scene 1 at both wide widths (the boss bar was
   captured) and all ten scenes were booted through the scene hook; host 2P
   joins, independent attacks, the stage-9 two-way room and two-pad menu open
-  were also checked. The full campaign, every boss room and 2P on the console
-  are still not automated; the scene-8 boss still clips its unloaded left
-  extra. See [docs/VALIDATION-host-v1.3.0.md](docs/VALIDATION-host-v1.3.0.md).
+  were also checked. v1.3.1 restores the scene-8/Krang left background. The
+  full campaign, every boss and 2P on the console are still not automated;
+  boss-script AI is untouched, so a forced alternate boss can still sit beyond
+  the widened wall. See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - Integer scaling and HDR output are not implemented; 4K is a nearest-neighbour
   upscale of the SDR SNES picture.
@@ -297,7 +313,7 @@ The development-only tests in `tools/host/` run the same USA ROM on the
 portable core. They include the targeted campaign bot, the 2P join/attack
 test, and a two-pad menu test. Build with `tools/host/build.sh`; see
 [tools/host/README.md](tools/host/README.md) and
-[docs/VALIDATION-host-v1.3.0.md](docs/VALIDATION-host-v1.3.0.md).
+[docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 
 ## Build from source
 

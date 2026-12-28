@@ -55,13 +55,16 @@ All ten scenes ran with `wideExtra=71` while in play; there were 148 in-play
 samples with wide=71 and none with wide=0. Sprites with the OAM X9 (extra-area)
 bit were present in every scene. No harness crash occurred.
 
-**Boss-room caveat.** Scene 8's boss state logged `$1846=0x0200` and
-`$17A4=0x01FE`, so the boss room starts at camera 512 and the current camera is
-2 pixels left of that. The port's left-extra limit (`camera - sceneStart`) is
-therefore negative, so that boss room still clips its left extra. Other logged
-boss states had `sceneStart=0` and full left availability. This matches the
-known "boss room never loaded to the left" limitation; no preload patch was
-added.
+**Boss-room left edge (fixed in v1.3.1).** Scene 8's boss state logged
+`$1846=0x0200` and `$17A4=0x01FE`: the boss room is Mode 7 and the old
+`camera - sceneStart` limit was negative, so it clipped the left extra. The
+tilemap data was already present. v1.3.1 measures the left extra from the
+level origin and NOPs the game-side subtraction; the scene-8 Krang frame now
+has clip `-42..298` at 340x224 with the real city background (captured frame:
+`docs/boss-krang-wide.png`). The forced stage-1 boss start likewise shows the
+left strip; the left wall becomes `24-N` (P1 reached -16 at 340 and -46 at
+398). A ten-scene start sweep found no regressions; scene 8 is the only story
+start with a nonzero `$1846`.
 
 The full 10-scene campaign was not run from the title. Scene 8 was cleared when
 started with the scene hook; scene 10 reached Splinter's lair/ending (`$82=10`)
@@ -94,6 +97,10 @@ cleaned up without enabling owner access.
 ## Not achieved
 
 - Starting at the title and clearing all ten scenes in one automated run.
+- Boss-script player-X comparisons: several bosses use unsigned thresholds
+  that are not biased by the wide patch; a forced alternate stage-1 boss that
+  hovers at X=-52/-71 is still beyond the widened wall. Boss scripts are
+  untouched.
 - Beating every boss; the scene 2 boss was reached but not defeated.
 - Preloading the left columns of a boss room that the game never loaded
   (scene 8).

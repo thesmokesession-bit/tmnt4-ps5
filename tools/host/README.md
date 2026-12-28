@@ -28,4 +28,4 @@ run needs neither.  `tmnt_test_2p_full` joins a second player in play and
 checks both players' independent movement and attacks.  The menu test uses a
 small SDL stub to simulate two controllers.
 
-See `docs/VALIDATION-host-v1.3.0.md` for the measured results and their limits.
+See `docs/VALIDATION-host.md` for the measured results and their limits.

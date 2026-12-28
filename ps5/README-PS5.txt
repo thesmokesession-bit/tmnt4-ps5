@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.0
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.1
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -10,6 +10,8 @@ What it does
    extra columns, which are drawn from the level the game has already loaded.
    Title, cutscenes and scene cards stay 4:3.
  - 3840x2160 at 60 Hz, nearest-neighbour, through Vulkan/RADV.
+ - v1.3.1: left extra measured from the level origin; scene 8/Krang's loaded
+   left background is no longer masked. Boss scripts remain untouched.
  - One or two players. In play, press Start on a second controller, choose a
    turtle, then press Start again.
  - Original 4:3 pixel shape by default (340x224 wide picture). Set
@@ -106,9 +108,10 @@ Known limits
    are kept (widening them could leave a wave waiting and lock the camera).
    Enemies can therefore appear a little inside the right edge at the widest
    setting.
- - Boss scripts themselves are untouched. Boss rooms that begin with unloaded
-   left columns still show that bare edge; some bosses may not reach a player
-   standing in the extra strip.
+ - Boss scripts themselves are untouched. Since v1.3.1 the left strip uses the
+   level origin; scene 8/Krang's left background is present and visible. Some
+   bosses may not reach a player in the extra strip; a forced alternate
+   stage-1 boss can still hover beyond the widened left wall.
  - The HUD/effects layer is a 32x32 tilemap that wraps every 256 pixels, so it
    can repeat in the extra strips. This is a known cosmetic issue.
  - Title, cutscenes and scene cards are 4:3.
@@ -124,7 +127,7 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.0)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.1)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)

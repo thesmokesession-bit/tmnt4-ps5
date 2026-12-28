@@ -124,7 +124,7 @@ options and clearer update handling, and verifies the new path on the PS5.
   and that the latch does not immediately reopen while held. The existing
   host test covers the two-player join and both players in the wide frame.
 - Host follow-up (harnesses in `tools/host/`, results in
-  `docs/VALIDATION-host-v1.3.0.md`): a targeted bot cleared scene 1 at both
+  `docs/VALIDATION-host.md`): a targeted bot cleared scene 1 at both
   340x224 and 398x224 with normal inputs, and the boss bar `$1BC8` was captured
   (first `0x5C` at frame 9,511 at 398x224). All ten scenes were booted through
   the scene hook and ran in wide mode; scenes 8 cleared and scene 10 reached

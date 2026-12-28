@@ -64,11 +64,14 @@ start of a scene from widening the picture before the scene is ready.
     thrown enemy can vanish at the last few pixels of the right edge.
   - Scene index 9's two-way room has its own biased player reads and widened
     thresholds.
-  - The left extra is limited to `clamp(camera - scene start, 0, N)`; the PPU
-    masks the same columns using `$17A4` and `$1846`. The right extra is not
-    specially masked at the scene-end camera lock (`$1824` bit `$40`); the
-    stage-1 end lock was checked and contains real tilemap data in its right
-    strip. Boss scripts themselves are left untouched.
+  - Since v1.3.1 the left extra is limited to `clamp(camera, 0, N)`; the game
+    side now starts from the level origin rather than the room-load camera
+    `$1846`, and the wall NOPs at 5:F8A3–F8A8 let the player into the strip.
+    Only scene 8 has a nonzero room-load camera in the story path; its Krang
+    room shows the correct left art. The right extra is not specially masked at
+    the scene-end camera lock (`$1824` bit `$40`); the stage-1 end lock was
+    checked and contains real tilemap data in its right strip. Boss scripts
+    themselves are left untouched.
 - A 32x32 HUD/effects layer (BG3) wraps every 256 pixels and can therefore
   repeat in the extra strips. This is a known cosmetic limit.
 
@@ -113,6 +116,6 @@ about 14% narrower relative to its height than a 4:3 TV showed it. Set
   `ps5_update.c`; the menu polls it. A successful install tries to copy the
   new icon/background DDS files into `/user/appmeta/PPSA99452`; the title
   sandbox normally refuses that, so the loader may need a re-register.
-- **Still game-side open:** boss-room columns that the game never loaded remain
-  a bare edge; boss scripts are untouched; a full-campaign console run is not
-  automated.
+- **Still game-side open:** boss scripts are untouched and some bosses may not
+  reach a player in the extra strip; a full-campaign console run is not
+  automated. The left-edge mask/level-origin fix is in v1.3.1.

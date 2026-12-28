@@ -62,17 +62,18 @@ void tmnt_wide_before_frame(TmntWide* w, int want) {
 
   /* Only ask the PPU for the extra columns when they are really wanted.
    *
-   * The game-side wide patch ($05F8A0) limits the left extra to the columns
-   * loaded since the scene start (camera $17A4 minus scene start $1846).  The
-   * picture uses the same limit so the player cannot walk onto unloaded
-   * columns.  The right side is backed by the game's 384-pixel stream lead,
-   * including in the scene-end camera lock (stage 1's boss room was verified
-   * this way); do not black it out when $1824 bit $40 is set. */
+   * The game-side wide patch ($05F8A0) now measures the left extra from the
+   * level origin (game camera $17A4) rather than the room-start camera $1846.
+   * The game's tilemap ring holds the level picture on that side in the two
+   * tested high-camera boss rooms (scene 8/Krang and the forced stage-1 boss
+   * start), so the PPU uses gameCam too.  A true level start at camera 0 still
+   * gets no left extra.  The right side is backed by the game's 384-pixel
+   * stream lead, including in the scene-end camera lock; do not black it out
+   * when $1824 bit $40 is set. */
   if(w->activeExtra > 0) {
     const uint8_t *ram = w->snes->ram;
     int gameCam = ram[0x17A4] | (ram[0x17A5] << 8);
-    int sceneStart = ram[0x1846] | (ram[0x1847] << 8);
-    int leftAvail = gameCam - sceneStart;
+    int leftAvail = gameCam;
     if(leftAvail < 0) leftAvail = 0;
     if(leftAvail > want) leftAvail = want;
     int clipL = -leftAvail;

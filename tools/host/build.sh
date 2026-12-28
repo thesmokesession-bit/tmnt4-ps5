@@ -18,10 +18,13 @@ cc -O2 -I"$root/src" -I"$root/src/snes" \
 cc -O2 -I"$root/src" -I"$root/src/snes" \
   "$root/tools/host/tmnt_test_bossreach.c" "$root"/src/snes/*.c \
   "$root/src/tmnt.c" "$root/src/wideplay.c" -o /tmp/tmnt_test_bossreach -lm
+cc -O2 -I"$root/src" -I"$root/src/snes" \
+  "$root/tools/host/tmnt_test_dagger_gate.c" "$root"/src/snes/*.c \
+  "$root/src/tmnt.c" "$root/src/wideplay.c" -o /tmp/tmnt_test_dagger_gate -lm
 cc -O2 -I"$root/src" -I"$root/tools/host/sdlstub" -DTMNT_APP_DIR='"/tmp"' \
   "$root/tools/host/tmnt_test_menu_two_pads.c" "$root/src/port_menu.c" \
   "$root/src/port_settings.c" -o /tmp/tmnt_test_menu_two_pads
 cc -O2 -I"$root/src" -I"$root/tools/host/sdlstub" -DTMNT_APP_DIR='"/tmp"' \
   "$root/tools/host/tmnt_test_video_menu.c" "$root/src/port_menu.c" \
   "$root/src/port_settings.c" -o /tmp/tmnt_test_video_menu
-echo "Built host tests: campaign, fullcamp, 2p, throwbot, bossreach, menu and video menu"
+echo "Built host tests: campaign, fullcamp, 2p, throwbot, bossreach, dagger gate, menu and video menu"

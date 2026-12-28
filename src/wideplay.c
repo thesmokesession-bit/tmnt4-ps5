@@ -17,8 +17,8 @@
  * that start at a high camera is present, as verified for the scene-8 Krang
  * room and the forced stage-1 boss start).  Boss player-X/own-X branch tests
  * are converted from unsigned to signed at the 59 audited sites (a no-op for
- * nonnegative X, including the right extra).  The thrown-dagger check at
- * 02:8893 still needs a code cave.
+ * nonnegative X, including the right extra).  Shredder's thrown-dagger gate at
+ * 02:8893 uses a 55-byte bank-5 cave and accepts the current wide clip range.
  *
  * These are byte patches and small code blocks applied to the user's own ROM
  * image in memory at load time.  No game code or data is shipped here.  Only
@@ -67,6 +67,20 @@ static const uint8_t kN71_B4[49] = {
   0x00, 0x60, 0xAD, 0x08, 0x04, 0x18, 0x69, 0x47, 0x00, 0x8D, 0x4C, 0x18, 0xAD, 0x78, 0x04, 0x18,
   0x69, 0x47, 0x00, 0x8D, 0x4E, 0x18, 0xAD, 0x24, 0x18, 0x60, 0x8D, 0xA0, 0x17, 0x8D, 0x46, 0x18,
   0x60,
+};
+
+/* 55-byte range-gate cave for Shredder's thrown dagger at 02:8893. */
+static const uint8_t kN42_Gate[55] = {
+  0xA5, 0x00, 0x48, 0xAF, 0xA4, 0x17, 0x00, 0x30, 0x10, 0xC9, 0x2A, 0x00, 0x90, 0x03, 0xA9, 0x2A,
+  0x00, 0x49, 0xFF, 0xFF, 0x1A, 0x85, 0x00, 0x80, 0x05, 0xA9, 0x00, 0x00, 0x85, 0x00, 0xB5, 0x08,
+  0xC5, 0x00, 0x30, 0x0C, 0xC9, 0x2A, 0x01, 0x10, 0x07, 0x68, 0x85, 0x00, 0x5C, 0x9A, 0x88, 0x02,
+  0x68, 0x85, 0x00, 0x5C, 0xF0, 0x88, 0x02,
+};
+static const uint8_t kN71_Gate[55] = {
+  0xA5, 0x00, 0x48, 0xAF, 0xA4, 0x17, 0x00, 0x30, 0x10, 0xC9, 0x47, 0x00, 0x90, 0x03, 0xA9, 0x47,
+  0x00, 0x49, 0xFF, 0xFF, 0x1A, 0x85, 0x00, 0x80, 0x05, 0xA9, 0x00, 0x00, 0x85, 0x00, 0xB5, 0x08,
+  0xC5, 0x00, 0x30, 0x0C, 0xC9, 0x47, 0x01, 0x10, 0x07, 0x68, 0x85, 0x00, 0x5C, 0x9A, 0x88, 0x02,
+  0x68, 0x85, 0x00, 0x5C, 0xF0, 0x88, 0x02,
 };
 
 
@@ -177,6 +191,22 @@ bool tmnt_wideplay_apply(uint8_t *rom, int len, int extra) {
   memcpy(rom + c5, code5, 207);
   memcpy(rom + c4, code4, 49);
 
+  /* Shredder's thrown dagger: the original AND #$FF00 rejected both X<0 and
+   * X>255.  The cave accepts the current host clip range:
+   * X >= -min(gameCam,N) and X < 256+N. */
+  int g5 = offof(5, 0xF96F);
+  if(g5 < 0 || g5 + 55 > len) return false;
+  for(int i = 0; i < 55; i++) {
+    if(rom[g5 + i] != 0xFF) {
+      fprintf(stderr, "[WIDEPLAY] bank 5 gate cave is not free at 0x%X\n", g5 + i);
+      return false;
+    }
+  }
+  memcpy(rom + g5, (e == 42) ? kN42_Gate : kN71_Gate, 55);
+  static const uint8_t dagger_o[] = {0xB5,0x08,0x29,0x00,0xFF,0xD0,0x56};
+  static const uint8_t dagger_n[] = {0x5C,0x6F,0xF9,0x05,0xEA,0xEA,0xEA};
+  if(!patched(rom,len,2,0x8893,dagger_o,dagger_n,7,"dagger range gate")) return false;
+
   /* The original entry points redirect into the new blocks. */
   static const uint8_t j_de0b_o[] = {0xAD,0x24,0x18}, j_de0b_n[] = {0x20,0x32,0xFF};
   static const uint8_t j_dd78_o[] = {0x8D,0xA0,0x17}, j_dd78_n[] = {0x20,0x4A,0xFF};
@@ -272,8 +302,7 @@ bool tmnt_wideplay_apply(uint8_t *rom, int len, int extra) {
    * its signed form makes the left extra visible to the boss while leaving
    * every nonnegative-X (including right-extra) outcome unchanged.  These are
    * the 59 audited sites (the 31-site v1.3.3 set plus 28 additional audited
-   * branches).  The thrown-dagger check at 02:8893 needs a code cave and is
-   * not covered. */
+   * branches).  The thrown-dagger gate is handled above. */
   static const struct { uint8_t bank; uint16_t addr; uint8_t oldb, newb; const char *who; } kBossBranches[] = {
     {2,0x82A0,0x90,0x30,"Shredder"},
     {2,0x82A5,0x90,0x30,"Shredder"},

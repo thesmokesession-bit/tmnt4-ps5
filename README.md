@@ -68,10 +68,10 @@ Krang save state. The image is centered with narrow side bars.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.4**. Source:
+- Title ID **PPSA99452**, version **1.3.5**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.4](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.4).
-  [Release notes](docs/release-notes-v1.3.4.md).
+  Release: [v1.3.5](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.5).
+  [Release notes](docs/release-notes-v1.3.5.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -130,9 +130,10 @@ Krang save state. The image is centered with narrow side bars.*
   cover Baxter, Krang body, Tokka, Rahzar, Rocksteady, Bebop and Super
   Shredder. v1.3.4 expands this to 59 audited sites, adding Metalhead, Slash,
   Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder and bank-2 Shredder
-  branches plus two projectile culls. The thrown-dagger check at `02:8893`
-  still needs a code cave. On 10.0.0.213 v1.3.3 auto-updated to v1.3.4; a
-  Krang boss state loaded and rendered at 340x224.
+  branches plus two projectile culls. v1.3.5 adds the 55-byte code cave that
+  range-gates Shredder's thrown dagger (`02:8893`) to the wide clip. On
+  10.0.0.213 v1.3.4 auto-updated to v1.3.5; a Krang boss state loaded and
+  rendered at 340x224.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -210,10 +211,9 @@ Krang save state. The image is centered with narrow side bars.*
   deliberate: a wider cull could leave a wave object alive after it drifted
   out of range and lock the camera.
 - Boss player-X/own-X checks are signed at the 59 audited branches in v1.3.4.
-  A forced stage-1 Baxter now activates and fights from the left extra. The
-  thrown-dagger check at `02:8893` (which rejects X<0 and X>255 with
-  `AND #$FF00`) and the separate background-Krang controller stay unpatched;
-  they need dedicated range logic rather than a branch-opcode swap.
+  A forced stage-1 Baxter now activates and fights from the left extra. v1.3.5
+  range-gates Shredder's thrown dagger at `02:8893` through a bank-5 code cave.
+  The separate background-Krang controller at `03:EF9A` remains unpatched.
 - The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
   so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.
@@ -237,7 +237,9 @@ Krang save state. The image is centered with narrow side bars.*
   31-site and 59-site branch builds each cleared scenes 1–5 and then stalled
   in scene 6. The campaign is route-sensitive; not a full title-start campaign,
   and not an observed wideplay failure. P2 at turtle select works when 2
-  PLAYERS is chosen on the title menu. See
+  PLAYERS is chosen on the title menu. Console P2 is still blocked: with the
+  one profile the PS5 reports no free user and refuses to assign the host
+  profile to Player 2; the Play Together guest stays at the picker. See
   [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR

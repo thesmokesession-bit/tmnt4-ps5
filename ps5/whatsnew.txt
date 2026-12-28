@@ -1,19 +1,17 @@
-TURTLES IN TIME PS5 - 1.3.4
+TURTLES IN TIME PS5 - 1.3.5
 
-BOSS X CHECKS
-- Expanded signed player-X/own-X branches from
-  31 to 59 audited sites.
-- Added Metalhead, Slash, Rat King, Krang/UFO,
-  Rocksteady, Baxter, Super Shredder,
-  bank-2 Shredder sites and two projectile
-  checks.
-- The thrown-dagger check at 02:8893 still
-  needs a code cave and is not covered.
-- Baxter and scene-1/scene-8 regressions pass;
-  the other new sites are static-audited, not
-  each runtime-tested.
+THROWN DAGGERS
+- Shredder's thrown dagger now accepts the
+  wide left/right extra through a 55-byte
+  bank-5 range-gate cave. Normal 0..255
+  behavior is unchanged.
+- CPU-level gate tests pass for 340x224 and
+  398x224 across low and high cameras; scene 8
+  and the forced Baxter regressions pass.
+- The background Krang controller's separate
+  low-byte gate is still unchanged.
 
-Known limit: a title-start automated campaign
-remains route-sensitive; the pre-branch throw
-bot cleared 8/10 scenes. Physical two-player
-console play is still untested.
+Known limit: the title-start test campaign is
+still stopped in scene 6 under the branch
+builds; physical two-player console validation
+still needs a second profile/controller.

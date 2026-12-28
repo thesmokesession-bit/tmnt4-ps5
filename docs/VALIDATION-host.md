@@ -88,11 +88,25 @@ select → confirm) and checks independent controls:
 The two-pad menu opener test passes with simulated controllers: P2 opens the
 menu (`active_pad=1`), held buttons do not re-open it, and P1 opens it at 0.
 
-A physical second controller was not available. A PS5 Play Together test guest
-joined as player 2 but stayed at the console's "Who's using this controller?"
-profile picker: the console has one signed-in profile, and seating a guest on
-the host profile needs owner access, which was not enabled. That test was
-cleaned up without enabling owner access.
+A physical second controller was not available. The host P2 tests above are
+not a console 2P result.
+
+The console 2P attempt was repeated after the user explicitly approved
+Play Together owner access:
+
+- The console has one signed-in profile, Booloondanga. A Play Together guest
+  joined as Player 2, but stayed at the "Who's using this controller?" picker.
+- The engine's log says the old "Guests play as" profile-choice list is no
+  longer used and that Player 2 has **no free user** (the host's profile is
+  already in use). The direct `/api/join/assign` call for Player 2 with the host
+  profile returned `409 host_user`.
+- A virtual controller (`console_pad`, bound to Booloondanga) reported
+  `bound:true` at player/slot 4, but the title did not enumerate it and its
+  L3+Touchpad chord did not open the menu.
+- No second profile was created. The Play Together room and test guest were
+  closed, owner access was cleared, the virtual controller was released, and
+  the console was left at home. This remains blocked on a second local
+  profile/controller.
 
 ## Not achieved
 
@@ -101,10 +115,12 @@ cleaned up without enabling owner access.
   route; scene 9 clears when started directly.
 - Runtime verification of the signed boss branches: only the Baxter sites have
   a live negative-X A/B; the 59-site set includes many static-audited
-  candidates. The thrown-dagger check at `02:8893` (AND #$FF00) and the
-  background Krang controller at `03:EF9A` still need dedicated range logic.
+  candidates. Shredder's thrown-dagger gate at `02:8893` is handled by the
+  55-byte v1.3.5 cave (CPU-tested); the background Krang controller at
+  `03:EF9A` still needs separate low-byte logic.
 - Beating every boss without the campaign aids.
-- P2 gameplay on a physical console.
+- P2 gameplay on a physical console (blocked by the single local profile;
+  owner access does not provide a free user for Player 2).
 
 ## Boss player-X branches (v1.3.3, expanded to 59 sites in v1.3.4)
 
@@ -126,6 +142,10 @@ Shredder and two projectile culls) for 59.
   round-3 audit identifies them as Rat King. They are now labeled correctly.
 - Rocksteady's midpoint `05:E702` is signed-safe as written and is not patched;
   the earlier `05:E1FF` requires `05:E212`, and both are now included.
+- v1.3.5 adds the 55-byte bank-5 gate for Shredder's thrown dagger at
+  `02:8893`. CPU tests cover 100 cases across both widths and low/high cameras;
+  the scene-8/Krang smoke remains at frame 8,028 with `$1BC8=0x98`. A complete
+  Shredder fight with the dagger was not replayed.
 
 ## Title-start campaign (one run, no scene hook)
 

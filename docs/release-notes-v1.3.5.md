@@ -42,8 +42,17 @@ not overlap, and `tmnt_wideplay_apply` succeeds for both N=42 and N=71.
 
 ## PS5 verification
 
-To be filled in by the release run: update v1.3.4 to v1.3.5 over the signed
-updater, verify version 1.3.5, and load a boss state.
+On the PS5 at 10.0.0.213:
+
+- v1.3.4 auto-updated to v1.3.5 through the signed updater (24,156,355-byte
+  ZIP, signature accepted; appmeta copy 0/3, loader re-register needed). After
+  the restart the log reports `version 1.3.5` and `v1.3.5 is the latest`.
+- A host Shredder-room save state was loaded through slot 1; the frame logged
+  `340x224, widescreen scene` and rendered the Shredder room. The state had the
+  game's debug overlay visible, so it is not used as a clean picture; the load
+  confirms the update, boot and a late-game state with the gate patched.
+- The test save was removed, the title re-registered, appmeta reports
+  `01.035.000`, and the console was left at the home screen.
 
 ## Release asset
 

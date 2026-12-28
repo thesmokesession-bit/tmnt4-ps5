@@ -132,7 +132,7 @@ Krang save state. The image is centered with narrow side bars.*
   Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder and bank-2 Shredder
   branches plus two projectile culls. v1.3.5 adds the 55-byte code cave that
   range-gates Shredder's thrown dagger (`02:8893`) to the wide clip. On
-  10.0.0.213 v1.3.4 auto-updated to v1.3.5; a Krang boss state loaded and
+  10.0.0.213 v1.3.4 auto-updated to v1.3.5; a Shredder-room state loaded and
   rendered at 340x224.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at

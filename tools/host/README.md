@@ -1,0 +1,31 @@
+# Host validation harnesses
+
+These are development-only tests.  They run the supported USA ROM on the
+portable LakeSnes core and do not use SDL or the PS5.  They contain no game
+data; supply your own ROM.
+
+Build:
+
+```sh
+tools/host/build.sh
+```
+
+Run:
+
+```sh
+/tmp/tmnt_test_campaign "rom/Teenage Mutant Ninja Turtles IV - Turtles in Time (USA).sfc" \
+  --want 71 --scene 1 --frames 30000 --log-every 1000
+/tmp/tmnt_test_2p_full "rom/Teenage Mutant Ninja Turtles IV - Turtles in Time (USA).sfc" \
+  --want 71 --scene 1
+/tmp/tmnt_test_menu_two_pads
+```
+
+`tmnt_test_campaign` writes `$82` at the turtle-select screen to choose a
+scene, then drives a targeted beat-'em-up bot by reading the object slots.  It
+logs mode, stage, camera, scene-start, boss health (`$1BC8`), object health and
+the wide-extra width.  `--god --keep-p1` are coverage aids; the clean scene-1
+run needs neither.  `tmnt_test_2p_full` joins a second player in play and
+checks both players' independent movement and attacks.  The menu test uses a
+small SDL stub to simulate two controllers.
+
+See `docs/VALIDATION-host-v1.3.0.md` for the measured results and their limits.

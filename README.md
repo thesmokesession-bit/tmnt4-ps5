@@ -169,11 +169,14 @@ the enemies are rendered across the wide playfield.*
   personal copy but cannot be published because it would contain game code.
 - The game's own slowdown is left as on the SNES; this port does not overclock
   the CPU.
-- The automated console test covers player 1 and scene 1. The full campaign,
-  every boss room and two-player play on the console are still not automated.
-  v1.3.0 adds menu/state/scene-select/rewind coverage on the console, and the
-  two-player join, the stage-9 two-way room and P2's ability to open the menu
-  were checked in the host harness.
+- The automated console test covers player 1 and scene 1. v1.3.0 adds
+  menu/state/scene-select/rewind coverage on the console. In the host harness
+  a targeted bot cleared scene 1 at both wide widths (the boss bar was
+  captured) and all ten scenes were booted through the scene hook; host 2P
+  joins, independent attacks, the stage-9 two-way room and two-pad menu open
+  were also checked. The full campaign, every boss room and 2P on the console
+  are still not automated; the scene-8 boss still clips its unloaded left
+  extra. See [docs/VALIDATION-host-v1.3.0.md](docs/VALIDATION-host-v1.3.0.md).
 - Create is a PS5 system button and is not available for remapping.
 - Integer scaling and HDR output are not implemented; 4K is a nearest-neighbour
   upscale of the SDR SNES picture.
@@ -287,6 +290,14 @@ later signed releases update automatically.
 
 Changing `Widescreen` or `SquarePixels` requires restarting the title so the
 ROM is patched for the chosen N. The menu writes these keys to `tmnt.ini`.
+
+## Host test harnesses
+
+The development-only tests in `tools/host/` run the same USA ROM on the
+portable core. They include the targeted campaign bot, the 2P join/attack
+test, and a two-pad menu test. Build with `tools/host/build.sh`; see
+[tools/host/README.md](tools/host/README.md) and
+[docs/VALIDATION-host-v1.3.0.md](docs/VALIDATION-host-v1.3.0.md).
 
 ## Build from source
 

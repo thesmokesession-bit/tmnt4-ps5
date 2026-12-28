@@ -123,10 +123,18 @@ options and clearer update handling, and verifies the new path on the PS5.
 - Host tests: a two-pad test verified that P2 can open the menu (active pad 1)
   and that the latch does not immediately reopen while held. The existing
   host test covers the two-player join and both players in the wide frame.
-- Not done: a full-campaign console run, an automated boss-bar capture, and
-  P2 opening the menu on a physical second controller (only one controller was
-  available). The game's boss scripts and unloaded-left boss-room art are still
-  untouched.
+- Host follow-up (harnesses in `tools/host/`, results in
+  `docs/VALIDATION-host-v1.3.0.md`): a targeted bot cleared scene 1 at both
+  340x224 and 398x224 with normal inputs, and the boss bar `$1BC8` was captured
+  (first `0x5C` at frame 9,511 at 398x224). All ten scenes were booted through
+  the scene hook and ran in wide mode; scenes 8 cleared and scene 10 reached
+  the ending transition. Host 2P joins, independent P1/P2 attacks and two-pad
+  menu open were also verified.
+- Not done: a full-campaign console run, all bosses defeated, and P2 opening
+  the menu on a physical second controller (only one controller/profile was
+  available). The scene-8 boss still clips its left extra because its scene
+  starts at camera 512 and the game never loaded that side; boss scripts and
+  unloaded-left boss-room art are still untouched.
 
 ## Upgrading
 

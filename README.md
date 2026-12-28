@@ -237,10 +237,13 @@ Krang save state. The image is centered with narrow side bars.*
   31-site and 59-site branch builds each cleared scenes 1–5 and then stalled
   in scene 6. The campaign is route-sensitive; not a full title-start campaign,
   and not an observed wideplay failure. P2 at turtle select works when 2
-  PLAYERS is chosen on the title menu. Console P2 is still blocked: with the
-  one profile the PS5 reports no free user and refuses to assign the host
-  profile to Player 2; the Play Together guest stays at the picker. See
-  [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
+  PLAYERS is chosen on the title menu. On the console, owner access did not
+  give Player 2 a free user; a Play Together One-Time Guest Quick Play seated
+  P2 and P2 joined in-game with the 2P HUD active. The guest's L3+Touchpad
+  chord did not open the menu, so the console P2 menu opener is unverified
+  (the host two-pad test passes). Quick Play created temporary Guest1/Guest2
+  profiles; their deletion is pending until the console's loader is restored.
+  See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR
   SNES picture. Integer scaling is available for the 398x224 square-pixel wide

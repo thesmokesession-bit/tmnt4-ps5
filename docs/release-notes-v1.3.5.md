@@ -33,10 +33,15 @@ not overlap, and `tmnt_wideplay_apply` succeeds for both N=42 and N=71.
   low-byte gate and is outside this change.
 - The title-start campaign bot still stalls in scene 6 under the branch
   builds; the pre-branch throwbot cleared scenes 1–8.
-- Physical two-player console validation remains blocked: the console has one
-  profile, the PS5 reports no free user for the guest, and assigning the host
-  profile to Player 2 returns `host_user`. A second profile/controller is
-  needed.
+- Console two-player: owner access did not provide a free user for Player 2.
+  With the user's permission to create a temporary profile, a Play Together
+  **One-Time Guest Quick Play** was used instead; it seated Player 2, and P2
+  Start joined in-game with the 2P HUD active. The guest's L3+Touchpad chord
+  did not open START MENU (the host two-pad test passes), so the console P2
+  menu opener is still unverified. Quick Play created temporary Guest1/Guest2
+  profiles; deleting them returned `user_signed_in`. A cleanup reboot left the
+  PS5Upload payload loader down, so guest-profile deletion could not be
+  confirmed and the console currently needs its jailbreak loader restarted.
 - The 59 boss branch sites are static-audited except for the Baxter A/B; the
   gate test is CPU-level.
 

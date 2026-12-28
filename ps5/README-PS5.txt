@@ -130,9 +130,10 @@ Known limits
  - The SNES core is an interpreter (LakeSnes). There is no game code in this
    release. The title contains the emulation core, not a compiled copy of the
    game.
- - Full-campaign/all-boss/P2 console automation is still not complete; the
-   scene-select, save-state and rewind menu aids are included to make that
-   validation easier.
+ - Full-campaign/all-boss automation and the console P2 menu opener are still
+   incomplete. Console P2 in-game join was exercised with a Play Together
+   One-Time Guest Quick Play; the scene-select, save-state and rewind menu aids
+   remain available for further validation.
  - Create cannot be bound; HDR output is not implemented.
 
 Files

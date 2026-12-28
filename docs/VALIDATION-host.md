@@ -91,22 +91,26 @@ menu (`active_pad=1`), held buttons do not re-open it, and P1 opens it at 0.
 A physical second controller was not available. The host P2 tests above are
 not a console 2P result.
 
-The console 2P attempt was repeated after the user explicitly approved
-Play Together owner access:
+The console 2P attempt used Play Together and the user's explicit approvals:
 
-- The console has one signed-in profile, Booloondanga. A Play Together guest
-  joined as Player 2, but stayed at the "Who's using this controller?" picker.
-- The engine's log says the old "Guests play as" profile-choice list is no
-  longer used and that Player 2 has **no free user** (the host's profile is
-  already in use). The direct `/api/join/assign` call for Player 2 with the host
-  profile returned `409 host_user`.
-- A virtual controller (`console_pad`, bound to Booloondanga) reported
-  `bound:true` at player/slot 4, but the title did not enumerate it and its
-  L3+Touchpad chord did not open the menu.
-- No second profile was created. The Play Together room and test guest were
-  closed, owner access was cleared, the virtual controller was released, and
-  the console was left at home. This remains blocked on a second local
-  profile/controller.
+- With owner access alone, Player 2 stayed at the "Who's using this controller?"
+  picker. The engine log says the old guest-profile list is no longer used and
+  Player 2 has **no free user** (the host's profile is in use); assigning the
+  host profile returned `409 host_user`.
+- The user then approved a temporary local profile. The PS5 "Add User" screen
+  was reached from the guest picker and its **One-Time Guest Quick Play** option
+  was selected. Player 2 became a seated controller (the title logged
+  `controller 2: 'Booloondanga'` and `"state":"playing"`), P2 Start joined
+  in-game, and the 2P HUD (`2UP MIKE` with live counts) was active. The guest
+  controller's L3+Touchpad chord did not open START MENU; the host two-pad test
+  passes, so this is not yet a console P2 menu-opener result.
+- Quick Play created temporary `Guest1` and `Guest2` profiles. Deleting them
+  returned `user_signed_in`; the room and guest were closed, owner access was
+  cleared, and the virtual/remote pads were released. A cleanup reboot then
+  left the PS5Upload payload loader down, so guest-profile deletion and further
+  console checks still need the jailbreak loader started again. The console was
+  left on its home screen with the title installed; it is not currently
+  reachable through the helper.
 
 ## Not achieved
 
@@ -119,8 +123,11 @@ Play Together owner access:
   55-byte v1.3.5 cave (CPU-tested); the background Krang controller at
   `03:EF9A` still needs separate low-byte logic.
 - Beating every boss without the campaign aids.
-- P2 gameplay on a physical console (blocked by the single local profile;
-  owner access does not provide a free user for Player 2).
+- P2 START MENU opening on the console (the host two-pad test passes; the
+  Play Together one-time guest did not deliver/trigger L3+Touchpad). Console
+  P2 in-game join itself worked through the one-time guest.
+- Guest1/Guest2 profile deletion and console reconnection: pending the user
+  restarting the console's jailbreak loader after the cleanup reboot.
 
 ## Boss player-X branches (v1.3.3, expanded to 59 sites in v1.3.4)
 

@@ -31,13 +31,17 @@ the signed form at 31 audited sites, with no effect when X is nonnegative.
 
 ## Host campaign status
 
-The throw-policy bot now clears the Technodrome Shredder room. Under the
-title-start run with the weak/god aids it cleared scenes 1–8, then stalled in
-scene 9 (Starbase) at camera `$0770`; starting scene 9 directly clears it and
-the final stage ends. The title-start run is therefore 8/10 scenes cleared, not
-a full campaign. The campaign route in scene 9 is the remaining test-bot
-blocker, not an observed wideplay fault. Full details and tools are in
-`tools/host/` and `docs/VALIDATION-host.md`.
+The throw-policy bot now clears the Technodrome Shredder room. The title-start
+run used for that result (built before the v1.3.3 branch set) cleared scenes
+1–8, then stalled in scene 9 (Starbase) at camera `$0770`; starting scene 9
+directly clears it and the final stage ends. That is 8/10 scenes, not a full
+campaign. A rerun of the title-start campaign with the v1.3.3 branch set
+stalled earlier, in scene 6 at camera `$0239` with a type-`$0068` enemy; it was
+stopped after 84,000 frames. The campaign is route-sensitive, and the branch
+set changes boss behaviour when the player is at negative X; the 8/10 result is
+from the pre-branch throwbot build. The branch tests above do not depend on
+that route. Full details and tools are in `tools/host/` and
+`docs/VALIDATION-host.md`.
 
 ## PS5 verification
 

@@ -230,11 +230,12 @@ Krang save state. The image is centered with narrow side bars.*
   were also checked. v1.3.1 restores the scene-8/Krang left background. The
   full campaign, every boss and 2P on the console are still not automated;
   the boss branches cover the audited sites but not every boss. The throw-bot
-  host campaign now clears scenes 1–8 from the title; it stalls in scene 9
-  under the campaign route, while scene 9 clears when started directly. This
-  is a test-bot route blocker, not an observed wideplay failure. P2 at turtle
-  select works when 2 PLAYERS is chosen on the title menu. See
-  [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
+  host campaign (built before the v1.3.3 branch set) cleared scenes 1–8 from
+  the title and stalled in scene 9; scene 9 clears when started directly. A
+  rerun with the branch set stalled earlier in scene 6. The campaign is
+  route-sensitive; not a full title-start campaign, and not an observed
+  wideplay failure. P2 at turtle select works when 2 PLAYERS is chosen on the
+  title menu. See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR
   SNES picture. Integer scaling is available for the 398x224 square-pixel wide

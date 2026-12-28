@@ -46,10 +46,10 @@ the enemies are rendered across the wide playfield.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.2.0**. Source:
+- Title ID **PPSA99452**, version **1.3.0**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.2.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.2.0).
-  [Release notes](docs/release-notes-v1.2.0.md).
+  Release: [v1.3.0](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.0).
+  [Release notes](docs/release-notes-v1.3.0.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -75,6 +75,14 @@ the enemies are rendered across the wide playfield.*
   saved to `controls.ini`, and RESET TO DEFAULTS restored it. Options (Start)
   moved from the attract screen to turtle select and into the level; scene 1
   then rendered at 340x224 widescreen.
+- v1.3.0 adds the full menu pages, save/load, rewind, scene select, DualSense
+  effects, CRT/scanline video, and the updater status/manual-check UI. On the
+  PS5 at 10.0.0.213, Remote Play exercised P1 and P2 controls pages, L2 binding
+  (then reset), save/load slot 1, 10-second L3+R3 rewind, start-scene select,
+  CRT/scanline and volume changes, rumble/adaptive-trigger toggles, the manual
+  update check, and the What's New page. Switching the menu to P2 as opener was
+  unit-tested with two simulated pads; only one physical pad was available for
+  the console run.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -98,11 +106,24 @@ the enemies are rendered across the wide playfield.*
 - Custom PS5 home-screen tile and selection/launch backgrounds from the
   supplied title art (4K BC7 DDS backgrounds).
 - PS5 Options = SNES Start and the touchpad = SNES Select by default. The
-  START MENU (L3+Touchpad) lists both players' controls and remaps every
-  button; bindings are saved in `controls.ini`.
+  START MENU (L3+Touchpad on either pad) has pages for controls, save/load,
+  video, audio, gameplay, updates and What's New. It remaps every SNES button
+  to face buttons, Options, touchpad, shoulders, sticks, D-pad, L2 or R2;
+  bindings are saved in `controls.ini`. Create is reserved by the PS5.
+- Save/load states: four slots in `saves/`, written from the menu and preserved
+  by updates. Rewind: hold L3+R3 for a ring of one snapshot every four frames
+  (about 10 seconds). Start Scene: launch a new game at scene 1–10 from the
+  turtle-select screen.
+- DualSense: rumble on damage/death, a lightbar in the selected turtle's colour,
+  and adaptive L2/R2 resistance (both configurable in Gameplay).
+- Video: CRT/soft-CRT and scanline filters with adjustable strength, live
+  volume, and 4:3/340x224/398x224 geometry. HDR output is not used; the PS5
+  tone-maps the SDR 4K image.
 - Signed auto-updates: checks GitHub once per launch, verifies the release ZIP
-  with Ed25519, and installs it for the next start. The ROM, `tmnt.ini`,
-  `controls.ini`, saves and logs are preserved.
+  with Ed25519, and installs it for the next start. The Updates page shows
+  current status, a manual Check for Updates action, download progress and a
+  What's New screen. The ROM, `tmnt.ini`, `controls.ini`, saves and logs are
+  preserved.
 - True wide gameplay in scenes: +42 columns each side by default (340x224), or
   +71 each side with square pixels (398x224). 4:3 is selectable
   (`Widescreen = 0`).
@@ -125,10 +146,10 @@ the enemies are rendered across the wide playfield.*
 - The left extra columns are limited to columns the game has loaded since the
   scene start. At the very start of a scene the left extra can be black, like
   the edge of a level; it fills once the camera has advanced into the stage.
-  The right stream lead is now rendered at the scene-end camera lock too (the
-  stage-1 end lock was checked at 340x224), instead of being masked; the
-  stage-end boss rooms may still have a bare edge where the game itself did
-  not load more art.
+  The right stream lead is rendered at the scene-end camera lock too (the
+  stage-1 end lock was checked at 340x224), instead of being masked. Boss rooms
+  that start with unloaded left columns still show that bare edge; preloading
+  those columns is a game-data/VRAM task that is not in this release.
 - Enemies still spawn at the game's original 288-pixel point; at the widest
   setting that can be a short distance inside the picture at the right edge
   instead of hidden off-screen. Keeping the original spawn/cull behavior is
@@ -147,9 +168,13 @@ the enemies are rendered across the wide playfield.*
 - The game's own slowdown is left as on the SNES; this port does not overclock
   the CPU.
 - The automated console test covers player 1 and scene 1. The full campaign,
-  every boss room and two-player play on the console are not automated; the
-  two-player join and the stage-9 two-way room were checked in the host
-  harness.
+  every boss room and two-player play on the console are still not automated.
+  v1.3.0 adds menu/state/scene-select/rewind coverage on the console, and the
+  two-player join, the stage-9 two-way room and P2's ability to open the menu
+  were checked in the host harness.
+- Create is a PS5 system button and is not available for remapping.
+- Integer scaling and HDR output are not implemented; 4K is a nearest-neighbour
+  upscale of the SDR SNES picture.
 
 ## Installation
 
@@ -180,26 +205,35 @@ Defaults (per player; Player 2 starts on the game's normal Start press):
 | Select | Touchpad |
 | Start | Options (the three-line button) |
 
-Press **L3 + Touchpad** to open the port's START MENU. It pauses the game and
-shows a 16:9 menu. Choose Player 1 or Player 2 controls, pick a row and press
-Cross to rebind it; press the new button, or Options+Touchpad to cancel.
-Circle goes back, and RESET TO DEFAULTS restores that player's original
-bindings. Bindings are stored in `controls.ini` next to `eboot.bin`.
+Press **L3 + Touchpad** on either controller to open the port's START MENU.
+It pauses the game and shows a 16:9 menu. The pages are:
+
+- **Save / Load** — slot 1–4, save/load, and the rewind/loaded-art notes.
+- **Player 1 / Player 2 Controls** — every SNES button and its PS5 binding.
+  L2 and R2 can be bound; Create is reserved by the PS5. Cross starts a rebind;
+  press the new button, or Options+Touchpad to cancel. Circle goes back;
+  RESET TO DEFAULTS restores that player.
+- **Video** — widescreen and square-pixel geometry (next launch), CRT filter
+  (off/scanlines/soft CRT), and scanline strength.
+- **Audio** — live volume.
+- **Gameplay** — rumble, the rewind buffer, adaptive triggers, and start scene
+  (off/1–10, applied at turtle select for a new game).
+- **Updates** — auto-update on/off, Check for Updates, live status, and
+  What's New.
 
 SNES Start/Select remain available to the game: Options is Start and the
 touchpad is Select. The menu's own Cross/Circle/D-pad navigation is fixed, so
 remapping gameplay buttons cannot trap you in the menu. The left stick always
-moves as an extra input.
+moves as an extra input. Hold **L3+R3** in play to rewind (about 10 seconds).
 
 ![The START MENU](docs/start-menu.png)
 
-*The START MENU (host rendering of the same 398x224 UI). Open it with
-L3+Touchpad.*
+*The START MENU (398x224 UI). Open it with L3+Touchpad on either pad.*
 
 ![Player 1 controls in the START MENU](docs/start-menu-controls.png)
 
-*The controls page lists all 12 SNES buttons and their current PS5 bindings.
-Player 2 has its own page.*
+*The controls page lists all 12 SNES buttons and their current PS5 bindings,
+including L2/R2.*
 
 ## Auto-updates
 
@@ -212,12 +246,15 @@ matching `.zip.ed25519` signature; the update key's public half is
 verified before unpacking. `rom/`, `tmnt.ini`, `controls.ini`, `saves/` and
 logs are preserved; `eboot.bin` is replaced last.
 
-Set `AutoUpdate = 0` in `tmnt.ini` to turn the check off. The title logs the
-result to `tmnt.log`. The updater cannot write the PS5's home-screen
-`/user/appmeta` copy, so a release with a new tile or background still needs
-the loader to register the title again. Version 1.2.0 is the first release
-with the updater; install it once by hand, then later signed releases update
-automatically.
+Set `AutoUpdate = 0` in `tmnt.ini` to turn the automatic check off. The
+Updates page can still run a manual Check for Updates. A manual check is done
+in the background; the status line reports checking, download progress,
+verification/install, “updated — restart to play”, or an error. What's New
+shows the notes shipped in the title. The updater tries to refresh the PS5's
+home-screen `/user/appmeta` copy when a release changes the art; if the title's
+sandbox refuses that write, the loader must register the title again. Version
+1.2.0 was the first release with the updater; install it once by hand, then
+later signed releases update automatically.
 
 ## Settings
 
@@ -229,10 +266,16 @@ automatically.
 | `SquarePixels` | 0 = 340x224 with original SNES pixel shape; 1 = 398x224 square pixels |
 | `Volume` | 0–100 |
 | `AutoUpdate` | 1 = check for a signed update at startup; 0 = off |
+| `CrtFilter` | 0 = off, 1 = scanlines, 2 = soft CRT + scanlines |
+| `ScanlineStrength` | 0–100 |
+| `Rumble` | 1 = vibration on damage/death |
+| `Rewind` | 1 = L3+R3 rewind buffer on |
+| `AdaptiveTriggers` | 1 = adaptive L2/R2 resistance on |
+| `StartScene` | 0 = off, 1–10 = start a new game at that scene |
 | `AutoTest` | 1 = development input sequence; leave 0 |
 
-Changing the width requires restarting the title so the ROM is patched for the
-chosen N.
+Changing `Widescreen` or `SquarePixels` requires restarting the title so the
+ROM is patched for the chosen N. The menu writes these keys to `tmnt.ini`.
 
 ## Build from source
 

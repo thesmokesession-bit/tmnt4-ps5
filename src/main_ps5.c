@@ -15,6 +15,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <errno.h>
+#include <sys/stat.h>
 #include <SDL.h>
 #include "snes.h"
 #include "ppu.h"
@@ -22,6 +24,8 @@
 #include "wideplay.h"
 #include "vk_present.h"
 #include "port_menu.h"
+#include "port_settings.h"
+#include "port_dualsense.h"
 #include "ps5_update.h"
 
 #define APP_DIR "/app0"
@@ -41,55 +45,17 @@ static SDL_JoystickID g_pad_id[MAX_PADS] = { -1, -1 };
 static SDL_AudioDeviceID g_audio_dev;
 static int16_t g_audio_buf[SAMPLE_RATE / 50 * 2];
 static int g_audio_rate;
-static int cfg_widescreen = 1;
-static int cfg_square_pixels = 0;  /* 0: original 7:6 SNES pixels, 1: square */
-static int cfg_volume = 80;
-static int cfg_autotest = 0;  /* test aid: drive the title with a scripted input sequence */
-static int cfg_auto_update = 1;  /* check GitHub once at startup; AutoUpdate = 0 turns it off */
 
 static const char *const kLog = "[TMNT]";
-
 #ifndef TMNT_VERSION
 #define TMNT_VERSION "dev"
 #endif
-
-static int cfg_int(const char *value, int def, int lo, int hi) {
-  char *end = NULL;
-  long v = strtol(value, &end, 10);
-  if(end == value || v < lo || v > hi) return def;
-  return (int)v;
-}
-
-static void load_config(void) {
-  FILE *f = fopen(APP_DIR "/tmnt.ini", "r");
-  if(!f) return;
-  char line[512];
-  while(fgets(line, sizeof line, f)) {
-    char *p = line;
-    while(*p == ' ' || *p == '\t') p++;
-    if(*p == '#' || *p == ';' || *p == '\n' || *p == '\r' || *p == '\0') continue;
-    char *eq = strchr(p, '=');
-    if(!eq) continue;
-    *eq = 0;
-    char *key = p, *val = eq + 1;
-    char *ke = eq - 1;
-    while(ke >= key && (*ke == ' ' || *ke == '\t')) *ke-- = 0;
-    while(*val == ' ' || *val == '\t') val++;
-    if(!strcmp(key, "Widescreen")) cfg_widescreen = cfg_int(val, cfg_widescreen, 0, 1);
-    else if(!strcmp(key, "SquarePixels")) cfg_square_pixels = cfg_int(val, cfg_square_pixels, 0, 1);
-    else if(!strcmp(key, "Volume")) cfg_volume = cfg_int(val, cfg_volume, 0, 100);
-    else if(!strcmp(key, "AutoTest")) cfg_autotest = cfg_int(val, cfg_autotest, 0, 1);
-    else if(!strcmp(key, "AutoUpdate")) cfg_auto_update = cfg_int(val, cfg_auto_update, 0, 1);
-  }
-  fclose(f);
-}
-
 /* Extra columns per side for 16:9.  With the SNES's intended 4:3 display
  * geometry a 224-line picture is 256*7/6 wide; on a 16:9 screen at the same
  * height it is 224*16/9 wide.  With square pixels it is 398 pixels wide. */
 static int wide_want(void) {
-  if(!cfg_widescreen) return 0;
-  double pixel = cfg_square_pixels ? 1.0 : (4.0 / 3.0) / (256.0 / 224.0);
+  if(!g_settings.widescreen) return 0;
+  double pixel = g_settings.square_pixels ? 1.0 : (4.0 / 3.0) / (256.0 / 224.0);
   int extra = (int)((16.0 / 9.0 * 224.0 / pixel - 256.0) / 2.0);
   if(extra < 0) extra = 0;
   if(extra > PPU_WIDE_MAX) extra = PPU_WIDE_MAX;
@@ -167,8 +133,8 @@ static void audio_frame(void) {
   if(n <= 0) return;
   if(n > SAMPLE_RATE / 50) n = SAMPLE_RATE / 50;
   snes_setSamples(g_snes, g_audio_buf, n);
-  if(cfg_volume != 100) {
-    for(int i = 0; i < n * 2; i++) g_audio_buf[i] = (int16_t)(g_audio_buf[i] * cfg_volume / 100);
+  if(g_settings.volume != 100) {
+    for(int i = 0; i < n * 2; i++) g_audio_buf[i] = (int16_t)(g_audio_buf[i] * g_settings.volume / 100);
   }
   Uint32 queued = SDL_GetQueuedAudioSize(g_audio_dev);
   Uint32 frameBytes = (Uint32)n * 4;
@@ -225,6 +191,199 @@ static void read_pads(void) {
   for(int p = 0; p < MAX_PADS; p++) {
     uint16_t s = PortMenu_ReadGamepad(g_pad[p], p);
     for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, p + 1, b, (s >> b) & 1);
+  }
+}
+
+/* ---- save states, rewind, scene select and menu callbacks ---- */
+#define SAVES_DIR APP_DIR "/saves"
+#define REWIND_SLOTS 150
+#define REWIND_EVERY 4
+
+static uint8_t *g_rw_buf[REWIND_SLOTS];
+static int g_rw_len[REWIND_SLOTS];
+static int g_rw_head, g_rw_count, g_rw_tick;
+static uint8_t *g_state_scratch;
+static int g_state_scratch_size;
+static char g_whats_buf[4096];
+static bool g_whats_loaded;
+
+static void clear_game_buttons(void) {
+  for(int p = 0; p < MAX_PADS; p++)
+    for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, p + 1, b, false);
+}
+
+static int state_size(void) {
+  int n = snes_saveState(g_snes, NULL);
+  return n > 0 ? n : 0;
+}
+
+static bool state_scratch_ready(void) {
+  int n = state_size();
+  if(n <= 0) return false;
+  if(n > g_state_scratch_size) {
+    free(g_state_scratch);
+    g_state_scratch = malloc((size_t)n);
+    g_state_scratch_size = g_state_scratch ? n : 0;
+  }
+  return g_state_scratch != NULL;
+}
+
+static void rewind_clear(void) {
+  for(int i = 0; i < REWIND_SLOTS; i++) { free(g_rw_buf[i]); g_rw_buf[i] = NULL; g_rw_len[i] = 0; }
+  g_rw_head = g_rw_count = g_rw_tick = 0;
+}
+
+static void rewind_record(void) {
+  if(!g_settings.rewind) return;
+  if(++g_rw_tick % REWIND_EVERY) return;
+  int n = state_size();
+  if(n <= 0) return;
+  uint8_t *buf = g_rw_buf[g_rw_head];
+  if(!buf || g_rw_len[g_rw_head] < n) {
+    free(buf);
+    buf = malloc((size_t)n);
+    if(!buf) return;
+    g_rw_buf[g_rw_head] = buf;
+  }
+  snes_saveState(g_snes, buf);
+  g_rw_len[g_rw_head] = n;
+  g_rw_head = (g_rw_head + 1) % REWIND_SLOTS;
+  if(g_rw_count < REWIND_SLOTS) g_rw_count++;
+}
+
+static bool rewind_step(void) {
+  if(g_rw_count <= 1) return false;
+  int prev_head = (g_rw_head + REWIND_SLOTS - 1) % REWIND_SLOTS;
+  int i = (prev_head + REWIND_SLOTS - 1) % REWIND_SLOTS;
+  if(!g_rw_buf[i] || g_rw_len[i] <= 0) return false;
+  if(!snes_loadState(g_snes, g_rw_buf[i], g_rw_len[i])) return false;
+  g_rw_head = prev_head;
+  g_rw_count--;
+  tmnt_wide_state_loaded(&g_wide);
+  return true;
+}
+
+static bool rewind_held(void) {
+  if(!g_settings.rewind) return false;
+  SDL_GameControllerUpdate();
+  for(int p = 0; p < MAX_PADS; p++) {
+    SDL_GameController *gc = g_pad[p];
+    if(gc && SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSTICK) &&
+       SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSTICK)) return true;
+  }
+  return false;
+}
+
+static bool host_save_state(int slot) {
+  if(slot < 0 || slot >= 4) return false;
+  if(!state_scratch_ready()) return false;
+  int n = snes_saveState(g_snes, g_state_scratch);
+  if(n <= 0) return false;
+  if(mkdir(SAVES_DIR, 0777) != 0 && errno != EEXIST) {
+    fprintf(stderr, "%s state: cannot create %s: %s\n", kLog, SAVES_DIR, strerror(errno));
+    return false;
+  }
+  char path[128], tmp[128];
+  snprintf(path, sizeof path, "%s/state%d.sav", SAVES_DIR, slot + 1);
+  snprintf(tmp, sizeof tmp, "%s/state%d.tmp", SAVES_DIR, slot + 1);
+  FILE *f = fopen(tmp, "wb");
+  if(!f) {
+    fprintf(stderr, "%s state: cannot write %s: %s\n", kLog, tmp, strerror(errno));
+    return false;
+  }
+  bool ok = fwrite(g_state_scratch, 1, (size_t)n, f) == (size_t)n;
+  if(ok) ok = fflush(f) == 0;
+  if(fclose(f) != 0) ok = false;
+  if(!ok || rename(tmp, path) != 0) {
+    fprintf(stderr, "%s state: state %d save failed\n", kLog, slot + 1);
+    remove(tmp);
+    return false;
+  }
+  fprintf(stderr, "%s state: state %d saved (%d bytes)\n", kLog, slot + 1, n);
+  return true;
+}
+
+static bool host_load_state(int slot) {
+  if(slot < 0 || slot >= 4) return false;
+  char path[128];
+  snprintf(path, sizeof path, "%s/state%d.sav", SAVES_DIR, slot + 1);
+  int n = 0;
+  uint8_t *data = read_file(path, &n);
+  if(!data) {
+    fprintf(stderr, "%s state: no state in slot %d\n", kLog, slot + 1);
+    return false;
+  }
+  bool ok = snes_loadState(g_snes, data, n);
+  free(data);
+  if(!ok) {
+    fprintf(stderr, "%s state: slot %d could not be loaded\n", kLog, slot + 1);
+    return false;
+  }
+  g_snes->ppu->wideFrame = g_wide_frame;
+  tmnt_wide_state_loaded(&g_wide);
+  clear_game_buttons();
+  rewind_clear();
+  if(g_audio_dev) SDL_ClearQueuedAudio(g_audio_dev);
+  fprintf(stderr, "%s state: state %d loaded (%d bytes)\n", kLog, slot + 1, n);
+  return true;
+}
+
+static const char *host_whats_new(void) {
+  if(g_whats_loaded) return g_whats_buf;
+  g_whats_loaded = true;
+  FILE *f = fopen(APP_DIR "/whatsnew.txt", "rb");
+  if(f) {
+    size_t n = fread(g_whats_buf, 1, sizeof g_whats_buf - 1, f);
+    fclose(f);
+    g_whats_buf[n] = 0;
+  }
+  if(!g_whats_buf[0])
+    snprintf(g_whats_buf, sizeof g_whats_buf, "NO RELEASE NOTES IN THIS BUILD.\n");
+  return g_whats_buf;
+}
+
+static void host_check_updates(void) { ps5_update_check_now(); }
+
+static const char *host_update_status(void) {
+  static char buffer[48];
+  ps5_update_status_copy(buffer, sizeof buffer);
+  if(!buffer[0]) snprintf(buffer, sizeof buffer, "Not checked this launch");
+  return buffer;
+}
+
+static const PortMenuHost g_menu_host = {
+  .save_state = host_save_state,
+  .load_state = host_load_state,
+  .restart_scene = NULL,
+  .check_updates = host_check_updates,
+  .update_status = host_update_status,
+  .whats_new = host_whats_new,
+};
+
+static bool game_in_play(void) {
+  static uint16_t since; static int was;
+  int raw = g_snes->ram[0x32] == 6 && g_snes->ram[0x68] == 0;
+  uint16_t now = (uint16_t)(g_snes->ram[0x3A] | g_snes->ram[0x3B] << 8);
+  if(raw && !was) since = now;
+  was = raw;
+  return raw && (uint16_t)(now - since) >= 8;
+}
+
+static void apply_start_scene(void) {
+  uint8_t *ram = g_snes->ram;
+  static int logged_scene = -1;
+  if(g_settings.start_scene <= 0) { logged_scene = -1; return; }
+  int want = g_settings.start_scene - 1;
+  /* game_at_turtle_select: the new-game select screen, before the first scene. */
+  if(ram[0x32] == 6 && ram[0x72] == 5 && ram[0x68] &&
+     (ram[0x82] == 0 || ram[0x82] == (uint8_t)want)) {
+    ram[0x82] = (uint8_t)want;
+    if(logged_scene != g_settings.start_scene) {
+      logged_scene = g_settings.start_scene;
+      fprintf(stderr, "%s start scene %d applied at turtle select\n", kLog, g_settings.start_scene);
+    }
+  } else if(ram[0x32] != 6 || ram[0x72] != 5) {
+    logged_scene = -1;
   }
 }
 
@@ -341,11 +500,113 @@ static void compose_4x3(void) {
   }
 }
 
+/* PS5 build addition: an optional CRT/scanline pass on the SNES picture.
+ * Applied before the nearest-neighbour 4K upscale, so the scanlines land on
+ * the console's own 224 lines.  The START MENU is never filtered. */
+static void apply_video_filter(uint32_t *pixels, int width, int height, int pitch_pixels) {
+  if(g_settings.crt_filter == 0) return;
+  if(g_settings.crt_filter >= 2 && width <= 398) {
+    uint32_t row[398];
+    for(int y = 0; y < height; y++) {
+      uint32_t *src = pixels + y * pitch_pixels;
+      memcpy(row, src, (size_t)width * sizeof(uint32_t));
+      for(int x = 1; x + 1 < width; x++) {
+        uint32_t c = row[x], l = row[x - 1], r = row[x + 1];
+        uint32_t b = ((c & 0xffu) * 2 + (l & 0xffu) + (r & 0xffu)) >> 2;
+        uint32_t g = (((c >> 8) & 0xffu) * 2 + ((l >> 8) & 0xffu) + ((r >> 8) & 0xffu)) >> 2;
+        uint32_t red = (((c >> 16) & 0xffu) * 2 + ((l >> 16) & 0xffu) + ((r >> 16) & 0xffu)) >> 2;
+        src[x] = (c & 0xff000000u) | b | (g << 8) | (red << 16);
+      }
+    }
+  }
+  int strength = g_settings.scanline_strength;
+  if(strength <= 0) return;
+  if(strength > 100) strength = 100;
+  uint8_t dim[256];
+  for(int i = 0; i < 256; i++) dim[i] = (uint8_t)(i * (100 - strength) / 100);
+  for(int y = 1; y < height; y += 2) {
+    uint32_t *row = pixels + y * pitch_pixels;
+    for(int x = 0; x < width; x++) {
+      uint32_t p = row[x];
+      row[x] = (p & 0xff000000u) | dim[p & 0xffu] | (dim[(p >> 8) & 0xffu] << 8) |
+               (dim[(p >> 16) & 0xffu] << 16);
+    }
+  }
+}
+
+static int player_hp(int p) {
+  int h = g_snes->ram[0x1A80 + 0x40 * p + 0x22];
+  return h > 0x10 ? 0x10 : h;
+}
+static int player_lives(int p) { return g_snes->ram[0x1A80 + 0x40 * p + 0x20]; }
+static bool player_active(int p) { return player_lives(p) || player_hp(p); }
+
+/* Rumble follows health/life loss, matching the other PS5 ports. */
+static void rumble_tick(void) {
+  static int last_hp[2] = { -1, -1 }, last_lives[2] = { -1, -1 };
+  bool play = game_in_play();
+  for(int p = 0; p < 2; p++) {
+    bool active = play && player_active(p);
+    int hp = player_hp(p), lives = player_lives(p);
+    if(g_settings.rumble && active && last_lives[p] >= 0 && g_pad[p]) {
+      if(lives < last_lives[p]) SDL_GameControllerRumble(g_pad[p], 0xC000, 0xFFFF, 450);
+      else if(last_hp[p] > 0 && hp < last_hp[p]) SDL_GameControllerRumble(g_pad[p], 0x5000, 0x9000, 150);
+    }
+    last_hp[p] = active ? hp : -1;
+    last_lives[p] = active ? lives : -1;
+  }
+}
+
+/* Give a short buzz when the Gameplay option is switched on (and stop any
+ * ongoing vibration when it is switched off). */
+static void rumble_setting_tick(void) {
+  static int last = -1;
+  if(last == g_settings.rumble) return;
+  if(last != -1) {
+    for(int p = 0; p < MAX_PADS; p++) if(g_pad[p])
+      SDL_GameControllerRumble(g_pad[p], g_settings.rumble ? 0x8000 : 0,
+                               g_settings.rumble ? 0x8000 : 0,
+                               g_settings.rumble ? 180 : 0);
+    fprintf(stderr, "%s rumble: %s\n", kLog, g_settings.rumble ? "enabled (preview)" : "off");
+  }
+  last = g_settings.rumble;
+}
+
+/* Turtle-coloured lightbars, with a neutral colour on the title/menus. */
+static void lightbar_tick(bool menu_open) {
+  static uint8_t last[2][3] = { { 255, 255, 255 }, { 255, 255, 255 } };
+  for(int p = 0; p < MAX_PADS; p++) {
+    SDL_GameController *gc = g_pad[p];
+    if(!gc) continue;
+    uint8_t r = 0, g = 100, b = 70;
+    if(menu_open) { r = 20; g = 60; b = 120; }
+    else if(game_in_play() && player_active(p)) {
+      int turtle = g_snes->ram[0x1A80 + 0x40 * p + 0x1A] & 3;
+      switch(turtle) {
+      case 0: r = 0; g = 80; b = 255; break;    /* Leonardo */
+      case 1: r = 255; g = 120; b = 0; break;   /* Michelangelo */
+      case 2: r = 140; g = 0; b = 255; break;   /* Donatello */
+      default: r = 255; g = 0; b = 40; break;   /* Raphael */
+      }
+    }
+    if(r == last[p][0] && g == last[p][1] && b == last[p][2]) continue;
+    if(SDL_GameControllerSetLED(gc, r, g, b) == 0) {
+      last[p][0] = r; last[p][1] = g; last[p][2] = b;
+    } else {
+      static int warned;
+      if(!warned) {
+        warned = 1;
+        fprintf(stderr, "%s lightbar: SDL_GameControllerSetLED failed: %s\n", kLog, SDL_GetError());
+      }
+    }
+  }
+}
+
 int main(int argc, char **argv) {
   (void)argc; (void)argv;
-  load_config();
+  PortSettings_Load();
   fprintf(stderr, "%s Turtles in Time PS5 - widescreen %d, square pixels %d, volume %d\n",
-          kLog, cfg_widescreen, cfg_square_pixels, cfg_volume);
+          kLog, g_settings.widescreen, g_settings.square_pixels, g_settings.volume);
 
   int romLen = 0;
   uint8_t *rom = load_rom(&romLen);
@@ -396,8 +657,10 @@ int main(int argc, char **argv) {
   audio_open();
   pads_open_all();
   PortMenu_Init(TMNT_VERSION);
+  PortMenu_SetHost(&g_menu_host);
+  PortDualSense_Init();
   fprintf(stderr, "%s version %s\n", kLog, TMNT_VERSION);
-  if(cfg_auto_update) ps5_update_start();
+  if(g_settings.auto_update) ps5_update_start();
   else fprintf(stderr, "%s auto-update check disabled by tmnt.ini\n", kLog);
 
   const int want = wide_extra;
@@ -428,7 +691,10 @@ int main(int argc, char **argv) {
       }
     }
     if(PortMenu_IsOpen()) {
-      bool close = PortMenu_Update(g_pad[0]);
+      int active = PortMenu_ActivePad();
+      SDL_GameController *mgc = (active >= 0 && active < MAX_PADS) ? g_pad[active] : NULL;
+      if(!mgc) for(int i = 0; i < MAX_PADS; i++) if(g_pad[i]) { mgc = g_pad[i]; break; }
+      bool close = PortMenu_Update(mgc);
       if(close) {
         if(g_audio_dev) {
           SDL_ClearQueuedAudio(g_audio_dev);
@@ -438,6 +704,8 @@ int main(int argc, char **argv) {
         nextTick = SDL_GetPerformanceCounter();
         continue;
       }
+      PortDualSense_SetTriggers(g_settings.adaptive_triggers);
+      lightbar_tick(true);
       tmnt_vk_present_frame(&vk, PortMenu_Frame(), PORT_MENU_WIDTH, PORT_MENU_HEIGHT,
                             PORT_MENU_WIDTH * 4, 0);
       nextTick += (uint64_t)(frameTime * (double)perfFreq);
@@ -451,31 +719,56 @@ int main(int argc, char **argv) {
       }
       continue;
     }
-    if(PortMenu_CheckOpen(g_pad[0])) {
+    if(PortMenu_CheckOpenPads(g_pad, MAX_PADS)) {
       PortMenu_Open();
       if(g_audio_dev) SDL_PauseAudioDevice(g_audio_dev, 1);
-      fprintf(stderr, "%s start menu opened (L3+Touchpad)\n", kLog);
+      fprintf(stderr, "%s start menu opened (L3+Touchpad, pad %d)\n", kLog, PortMenu_ActivePad() + 1);
       nextTick = SDL_GetPerformanceCounter();
       continue;
     }
-    if(cfg_autotest && !g_at.done) {
-      uint16_t state = autotest_pad();
-      for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, 1, b, (state >> b) & 1);
-      for(int p = 1; p < MAX_PADS; p++) for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, p + 1, b, false);
-      if(g_at.fbotFrames > 0) g_snes->ram[0x1AA2] = 0x10; /* test aid: keep player 1 alive */
+    rumble_setting_tick();
+    bool rewind_request = rewind_held();
+    bool rewinding = false;
+    static bool rewind_logged;
+    if(rewind_request) {
+      if(rewind_step()) {
+        rewinding = true;
+        if(!rewind_logged) {
+          rewind_logged = true;
+          fprintf(stderr, "%s rewind: stepped back (%d buffered frames)\n", kLog, g_rw_count);
+        }
+      } else {
+        if(!rewind_logged) {
+          rewind_logged = true;
+          fprintf(stderr, "%s rewind: no earlier snapshot yet\n", kLog);
+        }
+      }
+      clear_game_buttons();
     } else {
-      read_pads();
+      rewind_logged = false;
+      rewind_record();
+      if(g_settings.auto_test && !g_at.done) {
+        uint16_t state = autotest_pad();
+        for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, 1, b, (state >> b) & 1);
+        for(int p = 1; p < MAX_PADS; p++) for(int b = 0; b < 12; b++) snes_setButtonState(g_snes, p + 1, b, false);
+        if(g_at.fbotFrames > 0) g_snes->ram[0x1AA2] = 0x10; /* test aid: keep player 1 alive */
+      } else {
+        read_pads();
+      }
     }
+    apply_start_scene();
     tmnt_wide_before_frame(&g_wide, want);
     snes_runFrame(g_snes);
     audio_frame();
-    if(cfg_autotest && !g_at.shotTaken && g_at.fbotFrames >= 1390 && g_wide.activeExtra > 0) {
+    if(!rewind_request) rumble_tick();
+    (void)rewinding;
+    if(!rewind_request && g_settings.auto_test && !g_at.shotTaken && g_at.fbotFrames >= 1390 && g_wide.activeExtra > 0) {
       g_at.shotTaken = 1;
       autotest_shot();
       fprintf(stderr, "%s autotest: frame %u mode %u stage %u transit %u select %u camera %d wide %d\n",
               kLog, g_snes->frames, g_snes->ram[0x32], g_snes->ram[0x82], g_snes->ram[0x68],
               g_snes->ram[0x72], g_snes->ppu->bgLayer[0].hScroll, g_wide.activeExtra);
-    } else if(cfg_autotest && g_at.fbotFrames > 0 && (g_at.fbotFrames % 250) == 0) {
+    } else if(!rewind_request && g_settings.auto_test && g_at.fbotFrames > 0 && (g_at.fbotFrames % 250) == 0) {
       fprintf(stderr, "%s autotest: input %d, mode %u stage %u transit %u camera %d, wide %d\n",
               kLog, g_at.fbotFrames, g_snes->ram[0x32], g_snes->ram[0x82],
               g_snes->ram[0x68], g_snes->ppu->bgLayer[0].hScroll, g_wide.activeExtra);
@@ -504,6 +797,9 @@ int main(int argc, char **argv) {
               g_wide.activeExtra > 0 ? "widescreen scene" : "4:3");
       lastWidth = width;
     }
+    if(g_settings.crt_filter != 0) apply_video_filter((uint32_t *)pixels, width, height, pitch / 4);
+    PortDualSense_SetTriggers(g_settings.adaptive_triggers);
+    lightbar_tick(false);
     int r = tmnt_vk_present_frame(&vk, pixels, width, height, pitch, aspect);
     if(!splashHidden && r == 0) {
       /* A launch background (pic1.dds) stays in the shell's splash layer until

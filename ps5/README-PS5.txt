@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.2.0
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.0
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -18,10 +18,17 @@ What it does
  - Start and Select are the PS5 Options button (the three lines) and the
    touchpad. The default action buttons are Cross=Jump, Square=Attack,
    Circle=Special, Triangle=X, L1/R1=L/R, D-pad or left stick=Move.
- - L3+Touchpad opens the START MENU, which lists both players' controls and
-   lets you remap any of them. Bindings are saved in controls.ini.
- - A signed auto-updater checks GitHub once at startup and installs a newer
-   release for the next start. AutoUpdate = 0 in tmnt.ini turns the check off.
+ - L3+Touchpad on either pad opens the START MENU. Pages cover both players'
+   controls (L2/R2 can be bound; Create is system-reserved), save/load, video,
+   audio, gameplay, updates and What's New.
+ - Four save-state slots, L3+R3 rewind (about 10 seconds), and Start Scene 1-10
+   at turtle select.
+ - Rumble, a turtle-coloured lightbar, and adaptive L2/R2 trigger resistance.
+ - CRT/soft-CRT and scanline filters, live volume, and the existing 4:3,
+   340x224 and 398x224 geometry choices (geometry needs a restart).
+ - A signed auto-updater checks GitHub at startup and installs a newer release
+   for the next start. The Updates page shows status, manual Check for Updates
+   and download progress. AutoUpdate = 0 turns the automatic check off.
  - PS5 home-screen tile and selection/launch backgrounds from the supplied
    title art. The launch background is dismissed once the first game frame is
    presented.
@@ -56,10 +63,17 @@ Settings (tmnt.ini next to eboot.bin)
 
 Start menu (L3 + Touchpad)
  - The title replaces the paused game picture with its own 16:9 START MENU.
- - PLAYER 1 CONTROLS and PLAYER 2 CONTROLS list every SNES button's current
-   binding. Cross changes a binding, Circle goes back, and D-pad moves.
-   RESET TO DEFAULTS restores that player's original bindings.
- - In a binding, press the button you want; Options+Touchpad cancels.
+   Either controller can open it; the one that opened drives the menu.
+ - Save / Load: four slots in saves/, save/load, and the rewind/state notes.
+ - Player 1 / Player 2 Controls list every SNES button's current binding.
+   Cross changes a binding, Circle goes back, and D-pad moves. RESET TO
+   DEFAULTS restores that player's original bindings.
+ - In a binding, press the button you want; L2/R2 are supported. Create is a
+   PS5 system button and is not exposed to games. Options+Touchpad cancels.
+ - Video: Widescreen and SquarePixels (both need a restart), CrtFilter and
+   ScanlineStrength (live). Audio: Volume (live). Gameplay: Rumble, Rewind,
+   AdaptiveTriggers, StartScene.
+ - Updates: AutoUpdate, Check for Updates, live updater status, and What's New.
  - Bindings go to controls.ini next to eboot.bin. The title loads it on every
    launch; a missing or partial file uses the defaults.
  - The menu uses the controller, not the SNES pad: Cross, Circle and D-pad for
@@ -74,12 +88,13 @@ Auto-updates
    passes. The new eboot.bin is put in place last. The PS5 notification says the
    title has updated; close and start it again.
  - Updates replace the title files only. rom/, tmnt.ini, controls.ini, saves/
-   and logs are preserved. The PS5 home-screen tile/background copy in
-   /user/appmeta is not writable from inside the title, so a release that
-   changes those images still needs the loader to register the title again.
- - This is the first build with the updater. Install it by hand once; later
-   signed releases update automatically. The check needs an internet
-   connection and the cacert.pem file.
+   and logs are preserved. After a successful install the title tries to copy
+   the new icon0.png/pic0.dds/pic1.dds to /user/appmeta/PPSA99452; the title
+   sandbox usually blocks this, so the loader may still need to register the
+   title again.
+ - The Updates page reports checking/downloading/installing/ready/up-to-date.
+   Manual Check for Updates works even when AutoUpdate = 0.
+ - The check needs an internet connection and the cacert.pem file.
 
 Known limits
  - The left extra columns are limited to columns the game has loaded since the
@@ -91,7 +106,8 @@ Known limits
    are kept (widening them could leave a wave waiting and lock the camera).
    Enemies can therefore appear a little inside the right edge at the widest
    setting.
- - Boss scripts themselves are untouched. Some bosses may not reach a player
+ - Boss scripts themselves are untouched. Boss rooms that begin with unloaded
+   left columns still show that bare edge; some bosses may not reach a player
    standing in the extra strip.
  - The HUD/effects layer is a 32x32 tilemap that wraps every 256 pixels, so it
    can repeat in the extra strips. This is a known cosmetic issue.
@@ -101,10 +117,14 @@ Known limits
  - The SNES core is an interpreter (LakeSnes). There is no game code in this
    release. The title contains the emulation core, not a compiled copy of the
    game.
+ - Full-campaign/all-boss/P2 console automation is still not complete; the
+   scene-select, save-state and rewind menu aids are included to make that
+   validation easier.
+ - Create cannot be bound; integer scaling and HDR output are not implemented.
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.2.0)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.0)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)
@@ -112,6 +132,8 @@ Files
  - rom/README.txt       where to put your ROM
  - tmnt.ini             settings
  - controls.ini         controller bindings (created by the START MENU)
+ - whatsnew.txt         release notes shown on the What's New menu page
+ - saves/               save-state slots (created by the START MENU)
  - cacert.pem           CA bundle used by the signed update check
  - licenses/            third-party notices and licences
 

@@ -323,6 +323,52 @@ static size_t ToBuffer(char *data, size_t size, size_t count, void *user) {
  * lookup on every other start stays quiet. */
 static int g_update_trace;
 
+/* ---- status shown by the START MENU ---- */
+enum { UPDATE_IDLE, UPDATE_CHECKING, UPDATE_UPTODATE, UPDATE_DOWNLOADING,
+       UPDATE_INSTALLING, UPDATE_READY, UPDATE_ERROR };
+static pthread_mutex_t g_update_status_lock = PTHREAD_MUTEX_INITIALIZER;
+static char g_update_status[96] = "Not checked this launch";
+static int g_update_state = UPDATE_IDLE;
+static int g_update_running;
+static char g_progress_tag[32];
+static int g_progress_enabled;
+static int g_progress_last = -1;
+
+static void UpdateSetStatus(int state, const char *format, ...) {
+  va_list args;
+  va_start(args, format);
+  pthread_mutex_lock(&g_update_status_lock);
+  g_update_state = state;
+  vsnprintf(g_update_status, sizeof g_update_status, format, args);
+  pthread_mutex_unlock(&g_update_status_lock);
+  va_end(args);
+}
+
+void ps5_update_status_copy(char *out, int n) {
+  if (out == NULL || n <= 0) return;
+  pthread_mutex_lock(&g_update_status_lock);
+  snprintf(out, (size_t)n, "%s", g_update_status);
+  pthread_mutex_unlock(&g_update_status_lock);
+}
+
+static int UpdateProgress(void *unused, curl_off_t dltotal, curl_off_t dlnow,
+                          curl_off_t ultotal, curl_off_t ulnow) {
+  (void)unused; (void)ultotal; (void)ulnow;
+  if (!g_progress_enabled || dltotal <= 0) return 0;
+  int percent = (int)(dlnow * 100 / dltotal);
+  if (percent < 0) percent = 0;
+  if (percent > 100) percent = 100;
+  pthread_mutex_lock(&g_update_status_lock);
+  if (g_progress_enabled && percent != g_progress_last) {
+    g_progress_last = percent;
+    g_update_state = UPDATE_DOWNLOADING;
+    snprintf(g_update_status, sizeof g_update_status, "Downloading v%s: %d%%",
+             g_progress_tag, percent);
+  }
+  pthread_mutex_unlock(&g_update_status_lock);
+  return 0;
+}
+
 /* GET a URL into a buffer (file == NULL) or an open file, following redirects
  * here.  Each host is resolved by the console and passed to curl through
  * CURLOPT_RESOLVE, so curl's own threaded resolver is never used. */
@@ -377,6 +423,8 @@ static int Fetch(const char *url, const char *accept, Buffer *buffer,
     curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve_list);
     curl_easy_setopt(curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, UpdateProgress);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "TMNTIV-TurtlesInTime-PS5/" TMNT_VERSION);
     curl_easy_setopt(curl, CURLOPT_CAINFO, TITLE_DIR "/cacert.pem");
@@ -777,6 +825,48 @@ static int ApplyStage(const StringList *files) {
   return 0;
 }
 
+/* Best effort for the loader's home-screen art copy.  The title's sandbox
+ * usually cannot write /user/appmeta; a loader re-register is then needed. */
+static void RefreshAppmetaArt(void) {
+  static const char *const names[] = { "icon0.png", "pic0.dds", "pic1.dds" };
+  const char *dir = "/user/appmeta/PPSA99452";
+  int copied = 0, failed = 0;
+  for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+    char src[512], dst[512], tmp[512];
+    if (snprintf(src, sizeof src, "%s/sce_sys/%s", TITLE_DIR, names[i]) >= (int)sizeof src ||
+        snprintf(dst, sizeof dst, "%s/%s", dir, names[i]) >= (int)sizeof dst ||
+        snprintf(tmp, sizeof tmp, "%s/%s.tmp", dir, names[i]) >= (int)sizeof tmp)
+      continue;
+    FILE *in = fopen(src, "rb");
+    if (in == NULL) continue;
+    FILE *out = fopen(tmp, "wb");
+    if (out == NULL) {
+      fclose(in);
+      failed++;
+      continue;
+    }
+    unsigned char buffer[64 * 1024];
+    size_t got;
+    int ok = 1;
+    while ((got = fread(buffer, 1, sizeof buffer, in)) > 0) {
+      if (fwrite(buffer, 1, got, out) != got) { ok = 0; break; }
+    }
+    if (fflush(out) != 0) ok = 0;
+    if (fclose(out) != 0) ok = 0;
+    fclose(in);
+    if (!ok || rename(tmp, dst) != 0) {
+      remove(tmp);
+      failed++;
+    } else {
+      copied++;
+    }
+  }
+  if (copied > 0 || failed > 0)
+    fprintf(stderr, "[TMNT] update: home-screen art refresh: %d copied, %d failed%s\n",
+            copied, failed,
+            copied == 0 ? " (loader re-register needed)" : " (restart may be needed)");
+}
+
 /* ---- checking and installing ---- */
 
 static int ParseVersion(const char *text, int version[3]) {
@@ -803,6 +893,7 @@ static void *RunUpdater(void *unused) {
   int current[3];
   if (strcmp(TMNT_VERSION, "unknown") == 0 || !ParseVersion(TMNT_VERSION, current)) {
     fprintf(stderr, "[TMNT] update: this build has no usable version\n");
+    UpdateSetStatus(UPDATE_ERROR, "This build has no usable version");
     return NULL;
   }
   const char *repo = getenv("TMNT_UPDATE_REPO");
@@ -816,24 +907,28 @@ static void *RunUpdater(void *unused) {
   if (Fetch(url, "application/vnd.github+json", &release, NULL) != 0 ||
       release.data == NULL) {
     fprintf(stderr, "[TMNT] update: could not read the latest release\n");
+    UpdateSetStatus(UPDATE_ERROR, "Could not reach GitHub");
     free(release.data);
     return NULL;
   }
   char tag[128];
   if (JsonString(release.data, "tag_name", tag, sizeof(tag)) == NULL) {
     fprintf(stderr, "[TMNT] update: the release has no tag\n");
+    UpdateSetStatus(UPDATE_ERROR, "GitHub release has no tag");
     free(release.data);
     return NULL;
   }
   int latest[3];
   if (!ParseVersion(tag, latest)) {
     fprintf(stderr, "[TMNT] update: release tag %.80s is not a version\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "GitHub release tag is not a version");
     free(release.data);
     return NULL;
   }
   if (CompareVersion(latest, current) <= 0) {
     fprintf(stderr, "[TMNT] update: %s is the latest (this build is %s)\n", tag,
             TMNT_VERSION);
+    UpdateSetStatus(UPDATE_UPTODATE, "Up to date: %s", tag);
     free(release.data);
     return NULL;
   }
@@ -848,6 +943,7 @@ static void *RunUpdater(void *unused) {
       !AssetUrl(release.data, sig_name, sig_url, sizeof(sig_url))) {
     fprintf(stderr, "[TMNT] update: release %s has no signed ZIP (%s or %s)\n", tag,
             zip_name, sig_name);
+    UpdateSetStatus(UPDATE_ERROR, "Release %s has no signed ZIP", tag);
     free(release.data);
     return NULL;
   }
@@ -859,6 +955,7 @@ static void *RunUpdater(void *unused) {
   if (MakeDirs(UPDATE_STAGE) != 0) {
     fprintf(stderr, "[TMNT] update: cannot create %s: %s\n", UPDATE_STAGE,
             strerror(errno));
+    UpdateSetStatus(UPDATE_ERROR, "Could not create the update folder");
     return NULL;
   }
   fprintf(stderr, "[TMNT] update: downloading %s\n", sig_name);
@@ -869,6 +966,7 @@ static void *RunUpdater(void *unused) {
           ok ? "ok" : "failed", (unsigned long)signature.size);
   if (!ok) {
     fprintf(stderr, "[TMNT] update: no valid 64-byte signature for %s\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Could not download the update signature");
     goto cleanup;
   }
   fprintf(stderr, "[TMNT] update: downloading %s\n", zip_name);
@@ -876,6 +974,12 @@ static void *RunUpdater(void *unused) {
   static char zip_buffer[1 << 20];
   if (zip != NULL)
     setvbuf(zip, zip_buffer, _IOFBF, sizeof(zip_buffer));
+  pthread_mutex_lock(&g_update_status_lock);
+  snprintf(g_progress_tag, sizeof g_progress_tag, "%s", version_text);
+  g_progress_enabled = 1;
+  g_progress_last = -1;
+  pthread_mutex_unlock(&g_update_status_lock);
+  UpdateSetStatus(UPDATE_DOWNLOADING, "Downloading v%s: 0%%", version_text);
   int fetched = -1;
   for (int attempt = 0; zip != NULL && fetched != 0 && attempt < 5; ++attempt)
     fetched = Fetch(zip_url, "application/octet-stream", NULL, zip);
@@ -884,53 +988,103 @@ static void *RunUpdater(void *unused) {
     fsync(fileno(zip));
     fclose(zip);
   }
+  pthread_mutex_lock(&g_update_status_lock);
+  g_progress_enabled = 0;
+  pthread_mutex_unlock(&g_update_status_lock);
   if (fetched != 0) {
     fprintf(stderr, "[TMNT] update: download of %s failed\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Download of %s failed", tag);
     goto cleanup;
   }
   if (!ps5_update_signature_valid(UPDATE_ZIP, (const unsigned char *)signature.data,
                                   signature.size)) {
     fprintf(stderr, "[TMNT] update: signature of %s is not from the update key\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Signature check failed");
     goto cleanup;
   }
+  UpdateSetStatus(UPDATE_INSTALLING, "Installing %s...", tag);
   StringList files = {0};
   int has_eboot = 0;
   if (ExtractZip(UPDATE_ZIP, &files, &has_eboot) != 0) {
     fprintf(stderr, "[TMNT] update: could not unpack %s\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Could not unpack %s", tag);
     ListFree(&files);
     goto cleanup;
   }
   if (!has_eboot || !EbootLooksRight() || !ParamLooksRight()) {
     fprintf(stderr, "[TMNT] update: %s does not look like a title update\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Update package is not a title");
     ListFree(&files);
     goto cleanup;
   }
   if (ApplyStage(&files) != 0) {
     fprintf(stderr, "[TMNT] update: %s was not fully installed\n", tag);
+    UpdateSetStatus(UPDATE_ERROR, "Update could not be installed");
     ListFree(&files);
     goto cleanup;
   }
   ListFree(&files);
+  RefreshAppmetaArt();
   Notify("Turtles in Time updated to %s. Close and start it again to play it.",
          tag);
   fprintf(stderr, "[TMNT] update: %s installed; restart to use it\n", tag);
+  UpdateSetStatus(UPDATE_READY, "%s installed - restart to play", tag);
 cleanup:
+  pthread_mutex_lock(&g_update_status_lock);
+  g_progress_enabled = 0;
+  pthread_mutex_unlock(&g_update_status_lock);
   free(signature.data);
   RemoveTree(UPDATE_DIR);
   return NULL;
 }
 
-void ps5_update_start(void) {
-  const char *off = getenv("TMNT_UPDATE");
-  if (off != NULL && strcmp(off, "0") == 0)
+static void *UpdaterThread(void *unused) {
+  RunUpdater(unused);
+  pthread_mutex_lock(&g_update_status_lock);
+  if (g_update_state == UPDATE_CHECKING || g_update_state == UPDATE_DOWNLOADING ||
+      g_update_state == UPDATE_INSTALLING) {
+    g_update_state = UPDATE_ERROR;
+    snprintf(g_update_status, sizeof g_update_status, "Update check failed");
+  }
+  g_update_running = 0;
+  pthread_mutex_unlock(&g_update_status_lock);
+  return NULL;
+}
+
+static void StartUpdate(void) {
+  pthread_mutex_lock(&g_update_status_lock);
+  if (g_update_running) {
+    pthread_mutex_unlock(&g_update_status_lock);
     return;
+  }
+  g_update_running = 1;
+  g_update_state = UPDATE_CHECKING;
+  snprintf(g_update_status, sizeof g_update_status, "Checking for updates...");
+  pthread_mutex_unlock(&g_update_status_lock);
   if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
     fprintf(stderr, "[TMNT] update: curl init failed\n");
+    UpdateSetStatus(UPDATE_ERROR, "Network initialisation failed");
+    pthread_mutex_lock(&g_update_status_lock);
+    g_update_running = 0;
+    pthread_mutex_unlock(&g_update_status_lock);
     return;
   }
   pthread_t thread;
-  if (pthread_create(&thread, NULL, RunUpdater, NULL) == 0)
+  if (pthread_create(&thread, NULL, UpdaterThread, NULL) == 0) {
     pthread_detach(thread);
-  else
+  } else {
     fprintf(stderr, "[TMNT] update: could not start the update thread\n");
+    UpdateSetStatus(UPDATE_ERROR, "Could not start the update thread");
+    pthread_mutex_lock(&g_update_status_lock);
+    g_update_running = 0;
+    pthread_mutex_unlock(&g_update_status_lock);
+  }
 }
+
+void ps5_update_start(void) {
+  const char *off = getenv("TMNT_UPDATE");
+  if (off != NULL && strcmp(off, "0") == 0) return;
+  StartUpdate();
+}
+
+void ps5_update_check_now(void) { StartUpdate(); }

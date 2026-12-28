@@ -29,7 +29,7 @@ if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$current_flags" ]; then
 fi
 echo "== compiling"
 srcs=$(ls "$workspace"/src/snes/*.c)
-srcs="$srcs $workspace/src/tmnt.c $workspace/src/wideplay.c $workspace/src/port_menu.c $workspace/src/main_ps5.c"
+srcs="$srcs $workspace/src/tmnt.c $workspace/src/wideplay.c $workspace/src/port_settings.c $workspace/src/port_dualsense.c $workspace/src/port_menu.c $workspace/src/main_ps5.c"
 srcs="$srcs $port/ps5_update.c $port/ps5_update_sig.c"
 srcs="$srcs $port/ps5-posix.c $port/ps5-libc.c $port/ps5_support.c"
 srcs="$srcs $port/vk_present.c $port/ps5-vk.c"
@@ -77,6 +77,7 @@ cp -f "$port/tmnt.ini" "$d/tmnt.ini"
 [ -f "$port/sce_sys/pic0.dds" ] && cp -f "$port/sce_sys/pic0.dds" "$d/sce_sys/pic0.dds"
 [ -f "$port/sce_sys/pic1.dds" ] && cp -f "$port/sce_sys/pic1.dds" "$d/sce_sys/pic1.dds"
 [ -f "$port/README-PS5.txt" ] && cp -f "$port/README-PS5.txt" "$d/README.txt"
+[ -f "$port/whatsnew.txt" ] && cp -f "$port/whatsnew.txt" "$d/whatsnew.txt"
 [ -f "$port/cacert.pem" ] && cp -f "$port/cacert.pem" "$d/cacert.pem"
 cp -f "$port/rom/README.txt" "$d/rom/README.txt"
 cp -f "$workspace/LICENSE" "$d/licenses/LICENSE-project.txt"

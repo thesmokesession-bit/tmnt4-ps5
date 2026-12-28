@@ -41,8 +41,18 @@ blocker, not an observed wideplay fault. Full details and tools are in
 
 ## PS5 verification
 
-To be filled in by the release run: update v1.3.2 to v1.3.3 over the signed
-updater, verify the new version and a boss-state load on the PS5.
+On the PS5 at 10.0.0.213:
+
+- v1.3.2 auto-updated to v1.3.3 through the signed updater (24,154,794-byte ZIP,
+  signature accepted; appmeta copy 0/3, loader re-register needed). After the
+  restart the log reports `version 1.3.3` and `v1.3.3 is the latest`.
+- A host-generated N=42 scene-8 Krang save state was loaded through slot 1;
+  the first gameplay frame logged `340x224, widescreen scene` and the frame
+  showed the full wide boss room (`docs/boss-krang-wide-v1.3.3-ps5.png`). The
+  boss-branch AI tests themselves are host tests, listed above; the PS5 check
+  confirms the update, boot and boss-state path.
+- The test save was removed, the title re-registered, appmeta now reports
+  `01.033.000`, and the console was left at the home screen.
 
 ## Release asset
 

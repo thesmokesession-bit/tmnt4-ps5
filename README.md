@@ -129,6 +129,8 @@ Krang save state. The image is centered with narrow side bars.*
   in the left extra; scene 1 and scene 8 host clears still pass. The 31 sites
   cover Baxter, Krang body, Tokka, Rahzar, Rocksteady, Bebop and Super
   Shredder. Metalhead, Slash, Rat King and some variants are not audited yet.
+  On 10.0.0.213 v1.3.2 auto-updated to v1.3.3; a Krang boss state loaded and
+  rendered at 340x224.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

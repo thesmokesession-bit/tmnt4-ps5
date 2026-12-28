@@ -34,9 +34,23 @@ re-exec returns instead of restarting, the status line reports the failure.
 
 ## PS5 verification
 
-To be filled in by the release run: the PS5 at 10.0.0.213 will be updated over
-the signed updater, the Video page will set Square Pixels + Integer Scaling,
-`RESTART TITLE` will re-exec, and a wide scene will be captured.
+On the PS5 at 10.0.0.213:
+
+- v1.3.1 auto-updated to v1.3.2 through the signed updater (24,154,593-byte
+  ZIP, signature accepted; appmeta copy 0/3, loader re-register needed). After
+  a restart the log reports `version 1.3.2` and `v1.3.2 is the latest`.
+- The Video page was set to `SQUARE PIXELS 398x224` and `INTEGER SCALING ON`
+  (`docs/video-menu-v1.3.2.png`). Selecting `RESTART TITLE` and pressing Cross
+  twice re-executed the title; the new process logged square pixels 1 and
+  `widescreen wants 71 extra columns each side (398x224)`.
+- A host-generated scene-8 Krang save state was loaded through slot 1; the
+  first gameplay frame logged `398x224, widescreen scene` and was captured with
+  the integer-fit window: `docs/integer-scale-ps5.png`. The picture has the
+  expected narrow side bars and the correct wide background.
+- The settings were then set back to Square Pixels 340x224 / Integer Scaling
+  OFF and Restart Title re-executed again; the log reports square pixels 0 and
+  `widescreen wants 42 extra columns each side (340x224)`. The test save was
+  removed, the title re-registered, and the console left at the home screen.
 
 ## Release asset
 

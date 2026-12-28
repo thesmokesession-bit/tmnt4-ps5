@@ -54,6 +54,16 @@ are the game's own Mode-7 city background instead of the former black strip.*
 *The PS5 at 10.0.0.213 showing the same boss room after loading a host save
 state through the START MENU. The left background is present.*
 
+![The v1.3.2 Video page on the PS5](docs/video-menu-v1.3.2.png)
+
+*The new Video page rows: integer scaling and Restart Title, with the applied
+398x224 geometry. Restart Title re-executed the title.*
+
+![Integer-scaled 398x224 wide frame on the PS5](docs/integer-scale-ps5.png)
+
+*The 398x224 square-pixel wide frame with integer scaling after loading the
+Krang save state. The image is centered with narrow side bars.*
+
 ## Status
 
 - Title ID **PPSA99452**, version **1.3.2**. Source:
@@ -107,7 +117,11 @@ state through the START MENU. The left background is present.*
 - v1.3.2 adds integer scaling for the 398x224 square-pixel wide picture and a
   Restart Title action on the Video page. The action re-execs the title and
   applies Widescreen/SquarePixels settings without quitting; Cross must be
-  pressed twice to confirm. CRT/scanline strength and volume remain live.
+  pressed twice to confirm. CRT/scanline strength and volume remain live. On
+  the PS5, v1.3.1 auto-updated to v1.3.2; the Video page set 398x224 and
+  integer scaling, Restart Title re-execed, and loading a Krang save state
+  showed the integer-fit 398x224 frame. The settings were restored and the
+  console left at home.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

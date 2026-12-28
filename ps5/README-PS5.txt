@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.3
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.4
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -15,8 +15,10 @@ What it does
  - v1.3.2: IntegerScale for square-pixel 398x224 wide scenes, and Restart
    Title in the Video page to apply Widescreen/SquarePixels without quitting.
  - v1.3.3: signed boss player-X branches for Baxter, Krang body, Tokka, Rahzar,
-   Rocksteady, Bebop and Super Shredder (31 audited sites), so the left extra
-   is seen by those bosses. Unlisted bosses are not audited.
+   Rat King, Rocksteady, Bebop and Super Shredder (31 audited sites), so the
+   left extra is seen by those bosses.
+ - v1.3.4: expands to 59 audited sites (Metalhead, Slash, Rat King, Krang/UFO,
+   Rocksteady, Baxter, Super Shredder, bank-2 Shredder, projectile culls).
  - One or two players. In play, press Start on a second controller, choose a
    turtle, then press Start again.
  - Original 4:3 pixel shape by default (340x224 wide picture). Set
@@ -114,11 +116,10 @@ Known limits
    are kept (widening them could leave a wave waiting and lock the camera).
    Enemies can therefore appear a little inside the right edge at the widest
    setting.
- - Boss player-X checks are signed at the 31 audited sites in v1.3.3. A forced
-   stage-1 Baxter now activates and fights from the left extra. Metalhead,
-   Slash, Rat King, Rocksteady's non-branch midpoint check and some variants
-   remain unpatched; other unsigned checks can still ignore a player in the
-   extra strip.
+ - Boss player-X/own-X checks are signed at the 59 audited sites in v1.3.4.
+   A forced stage-1 Baxter now activates and fights from the left extra. The
+   thrown-dagger check at 02:8893 (AND #$FF00) and the background Krang
+   controller still need dedicated range logic.
  - The HUD/effects layer is a 32x32 tilemap that wraps every 256 pixels, so it
    can repeat in the extra strips. This is a known cosmetic issue.
  - Title, cutscenes and scene cards are 4:3.
@@ -134,7 +135,7 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.3)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.4)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)

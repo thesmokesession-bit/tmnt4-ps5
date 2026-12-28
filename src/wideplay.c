@@ -15,10 +15,10 @@
  * a stage-1 camera lock by the pizza box in 1.1.0).  The left extra is limited
  * to the loaded columns from the level origin (the level side of boss rooms
  * that start at a high camera is present, as verified for the scene-8 Krang
- * room and the forced stage-1 boss start).  Boss player-X branch tests are
- * converted from unsigned to signed at the 31 audited sites (a no-op for
- * nonnegative X, including the right extra); the unlisted bosses/variants are
- * not yet audited.
+ * room and the forced stage-1 boss start).  Boss player-X/own-X branch tests
+ * are converted from unsigned to signed at the 59 audited sites (a no-op for
+ * nonnegative X, including the right extra).  The thrown-dagger check at
+ * 02:8893 still needs a code cave.
  *
  * These are byte patches and small code blocks applied to the user's own ROM
  * image in memory at load time.  No game code or data is shipped here.  Only
@@ -267,30 +267,77 @@ bool tmnt_wideplay_apply(uint8_t *rom, int len, int extra) {
   if(!addfile(rom,len,0x1DAB8,0x0010,-e,"enemy range subtract")) return false;
   if(!addfile(rom,len,0x1DABB,0x00E0,2*e,"enemy range limit")) return false;
 
-  /* Boss player-X comparisons.  The original unsigned branches treat a
-   * negative left-extra X as a huge value; converting the branch opcode to
+  /* Boss player-X/own-X comparisons.  The original unsigned branches treat
+   * a negative left-extra X as a huge value; converting the branch opcode to
    * its signed form makes the left extra visible to the boss while leaving
    * every nonnegative-X (including right-extra) outcome unchanged.  These are
-   * the 31 audited sites; Metalhead, Slash, Rat King and some variants have
-   * not been audited. */
-  static const struct { uint16_t addr; uint8_t oldb, newb; const char *who; } kBossBranches[] = {
-    {0x8145,0x90,0x30,"Baxter"}, {0x8210,0x90,0x30,"Baxter"}, {0x82FF,0x90,0x30,"Baxter"},
-    {0x84A8,0x90,0x30,"Baxter"}, {0x84F0,0x90,0x30,"Baxter"}, {0x892F,0xB0,0x10,"Baxter"},
-    {0x8D50,0x90,0x30,"Krang body"}, {0x8EBB,0x90,0x30,"Krang body"},
-    {0xC0A5,0xB0,0x10,"Tokka"}, {0xC0A9,0xB0,0x10,"Tokka"}, {0xC0AE,0x90,0x30,"Tokka"},
-    {0xC455,0xB0,0x10,"Tokka"},
-    {0xCB7B,0xB0,0x10,"Rahzar"}, {0xCC0C,0xB0,0x10,"Rahzar"}, {0xCC43,0xB0,0x10,"Rahzar"},
-    {0xCCA2,0x90,0x30,"Rahzar"}, {0xCCA6,0x90,0x30,"Rahzar"}, {0xCCAC,0xB0,0x10,"Rahzar"},
-    {0xCE82,0x90,0x30,"Rahzar"}, {0xD6C9,0xB0,0x10,"Rahzar"}, {0xD7C9,0x90,0x30,"Rahzar"},
-    {0xDC47,0xB0,0x10,"Rahzar"},
-    {0xDE20,0x90,0x30,"Rocksteady"}, {0xDE57,0xB0,0x10,"Rocksteady"}, {0xDF28,0xB0,0x10,"Rocksteady"},
-    {0xDF8B,0x90,0x30,"Rocksteady"}, {0xE1FF,0x90,0x30,"Rocksteady"},
-    {0xE98F,0x90,0x30,"Bebop"},
-    {0xF214,0xB0,0x10,"Super Shredder"}, {0xF660,0xB0,0x10,"Super Shredder"},
-    {0xF863,0xB0,0x10,"Super Shredder"}
+   * the 59 audited sites (the 31-site v1.3.3 set plus 28 additional audited
+   * branches).  The thrown-dagger check at 02:8893 needs a code cave and is
+   * not covered. */
+  static const struct { uint8_t bank; uint16_t addr; uint8_t oldb, newb; const char *who; } kBossBranches[] = {
+    {2,0x82A0,0x90,0x30,"Shredder"},
+    {2,0x82A5,0x90,0x30,"Shredder"},
+    {2,0x82AF,0x90,0x30,"Shredder"},
+    {2,0x82B4,0xB0,0x10,"Shredder"},
+    {2,0x857E,0x90,0x30,"Shredder"},
+    {2,0x8586,0x90,0x30,"Shredder"},
+    {2,0x8645,0x90,0x30,"Shredder"},
+    {5,0x8069,0x90,0x30,"Baxter"},
+    {5,0x8145,0x90,0x30,"Baxter"},
+    {5,0x8210,0x90,0x30,"Baxter"},
+    {5,0x82FF,0x90,0x30,"Baxter"},
+    {5,0x84A8,0x90,0x30,"Baxter"},
+    {5,0x84F0,0x90,0x30,"Baxter"},
+    {5,0x892F,0xB0,0x10,"Baxter"},
+    {5,0x8D50,0x90,0x30,"Krang body"},
+    {5,0x8DE3,0xB0,0x10,"Krang/UFO"},
+    {5,0x8EBB,0x90,0x30,"Krang body"},
+    {5,0x91CC,0xB0,0x10,"Krang/UFO"},
+    {5,0x9233,0x90,0x30,"Krang/UFO"},
+    {5,0xA00E,0xB0,0x10,"Slash"},
+    {5,0xAB32,0xB0,0x10,"Krang/UFO"},
+    {5,0xAFA3,0xB0,0x10,"Metalhead"},
+    {5,0xAFCE,0xB0,0x10,"Metalhead"},
+    {5,0xB020,0xB0,0x10,"Metalhead"},
+    {5,0xB04B,0xB0,0x10,"Metalhead"},
+    {5,0xB3BF,0x90,0x30,"Metalhead"},
+    {5,0xB81E,0x90,0x30,"Metalhead laser"},
+    {5,0xBFD8,0xB0,0x10,"Baxter beam"},
+    {5,0xC0A5,0xB0,0x10,"Tokka"},
+    {5,0xC0A9,0xB0,0x10,"Tokka"},
+    {5,0xC0AE,0x90,0x30,"Tokka"},
+    {5,0xC455,0xB0,0x10,"Tokka"},
+    {5,0xCB7B,0xB0,0x10,"Rahzar"},
+    {5,0xCC0C,0xB0,0x10,"Rahzar"},
+    {5,0xCC43,0xB0,0x10,"Rahzar"},
+    {5,0xCCA2,0x90,0x30,"Rahzar"},
+    {5,0xCCA6,0x90,0x30,"Rahzar"},
+    {5,0xCCAC,0xB0,0x10,"Rahzar"},
+    {5,0xCE82,0x90,0x30,"Rahzar"},
+    {5,0xD521,0x90,0x30,"Rat King"},
+    {5,0xD6C9,0xB0,0x10,"Rat King"},
+    {5,0xD7C9,0x90,0x30,"Rat King"},
+    {5,0xDC47,0xB0,0x10,"Rat King"},
+    {5,0xDE20,0x90,0x30,"Rocksteady"},
+    {5,0xDE57,0xB0,0x10,"Rocksteady"},
+    {5,0xDF0B,0xB0,0x10,"Rocksteady"},
+    {5,0xDF28,0xB0,0x10,"Rocksteady"},
+    {5,0xDF8B,0x90,0x30,"Rocksteady"},
+    {5,0xE06B,0xB0,0x10,"Rocksteady"},
+    {5,0xE07C,0x90,0x30,"Rocksteady"},
+    {5,0xE1FF,0x90,0x30,"Rocksteady"},
+    {5,0xE212,0xB0,0x10,"Rocksteady"},
+    {5,0xE2EF,0x90,0x30,"Rocksteady"},
+    {5,0xE2F4,0x90,0x30,"Rocksteady"},
+    {5,0xE98F,0x90,0x30,"Bebop"},
+    {5,0xEF87,0xB0,0x10,"Super Shredder"},
+    {5,0xF214,0xB0,0x10,"Super Shredder"},
+    {5,0xF660,0xB0,0x10,"Super Shredder"},
+    {5,0xF863,0xB0,0x10,"Super Shredder"},
   };
+
   for(size_t i = 0; i < sizeof kBossBranches / sizeof kBossBranches[0]; i++) {
-    if(!patchbyte(rom,len,5,kBossBranches[i].addr,kBossBranches[i].oldb,
+    if(!patchbyte(rom,len,kBossBranches[i].bank,kBossBranches[i].addr,kBossBranches[i].oldb,
                   kBossBranches[i].newb,kBossBranches[i].who)) return false;
   }
 

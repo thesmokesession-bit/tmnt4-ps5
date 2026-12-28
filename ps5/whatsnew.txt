@@ -1,18 +1,19 @@
-TURTLES IN TIME PS5 - 1.3.3
+TURTLES IN TIME PS5 - 1.3.4
 
 BOSS X CHECKS
-- Signed player-X branch fixes for Baxter,
-  Krang, Tokka, Rahzar, Rocksteady, Bebop and
-  Super Shredder (31 sites).
-- Negative left-extra players are now seen by
-  those bosses; nonnegative X is unchanged.
-- Forced stage-1 Baxter now triggers its boss
-  bar and fights; scene 1 and scene 8 host
-  clears still pass.
-- Metalhead, Slash, Rat King and some boss
-  variants are not audited yet.
+- Expanded signed player-X/own-X branches from
+  31 to 59 audited sites.
+- Added Metalhead, Slash, Rat King, Krang/UFO,
+  Rocksteady, Baxter, Super Shredder,
+  bank-2 Shredder sites and two projectile
+  checks.
+- The thrown-dagger check at 02:8893 still
+  needs a code cave and is not covered.
+- Baxter and scene-1/scene-8 regressions pass;
+  the other new sites are static-audited, not
+  each runtime-tested.
 
-Known limit: a title-start automated run still
-stops in scene 9 under the reward/route used;
-scene 9 clears when started directly. Physical
-two-player console play is still untested.
+Known limit: a title-start automated campaign
+remains route-sensitive; the pre-branch throw
+bot cleared 8/10 scenes. Physical two-player
+console play is still untested.

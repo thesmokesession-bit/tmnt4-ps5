@@ -99,28 +99,33 @@ cleaned up without enabling owner access.
 - Starting at the title and clearing all ten scenes in one automated run. The
   throw-bot campaign now clears scenes 1–8 and stalls in scene 9 under that
   route; scene 9 clears when started directly.
-- Boss player-X checks at the unlisted/unverified sites: Metalhead, Slash,
-  Rat King, Rocksteady's non-branch midpoint check and some variants. The 31
-  audited Baxter/Krang/Tokka/Rahzar/Rocksteady/Bebop/Super Shredder branches
-  are patched in v1.3.3; Bebop/Rahzar/Super Shredder/Tokka were not all
-  exercised on their own boss instances.
+- Runtime verification of the signed boss branches: only the Baxter sites have
+  a live negative-X A/B; the 59-site set includes many static-audited
+  candidates. The thrown-dagger check at `02:8893` (AND #$FF00) and the
+  background Krang controller at `03:EF9A` still need dedicated range logic.
 - Beating every boss without the campaign aids.
 - P2 gameplay on a physical console.
 
-## Boss player-X branches (v1.3.3)
+## Boss player-X branches (v1.3.3, expanded to 59 sites in v1.3.4)
 
 The wide camera/enemy patches already bias many player reads, but boss scripts
-compare the player's X with unsigned branches. At negative X (left extra) a
-boss therefore saw a huge off-screen value. v1.3.3 changes `BCC`→`BMI` and
-`BCS`→`BPL` at 31 audited bank-5 sites; the change is a no-op for nonnegative
-X, including the right extra.
+compare the player's X or their own X with unsigned branches. At negative X
+(left extra) a boss therefore saw a huge off-screen value. The signed branch
+rewrites (`BCC`→`BMI`, `BCS`→`BPL`) are a no-op for nonnegative X, including
+the right extra. v1.3.3 had 31 bank-5 sites; v1.3.4 adds 28 more (Metalhead,
+Slash, Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder, bank-2
+Shredder and two projectile culls) for 59.
 
 - Forced stage-1 Baxter at 340x224: the baseline never set the boss bar in
-  40,000 frames; with the six Baxter branches `$1BC8=0x5B` first appeared at
+  40,000 frames; with the seven-site Baxter set `$1BC8=0x5B` first appeared at
   frame 15,570, and Baxter kept moving while P1 reached X=-18.
-- Scene 1 target-bot clear at 398x224: clear at 15,262, boss bar first seen at
-  9,486. Scene 8/Krang: first boss bar at 8,028, clip `-42..298`,
-  `$1BC8=0x98`, all unchanged. All 31 old branch bytes matched before patching.
+- Scene 1 target-bot clear at 398x224 with the 59-site set: clear at 16,925,
+  boss bar first seen at 9,486. Scene 8/Krang: first boss bar at 8,028, clip
+  `-42..298`, `$1BC8=0x98`. All 59 old branch bytes matched before patching.
+- The 31-site grouping had `05:D6C9`, `05:D7C9`, `05:DC47` under Rahzar; the
+  round-3 audit identifies them as Rat King. They are now labeled correctly.
+- Rocksteady's midpoint `05:E702` is signed-safe as written and is not patched;
+  the earlier `05:E1FF` requires `05:E212`, and both are now included.
 
 ## Title-start campaign (one run, no scene hook)
 

@@ -68,10 +68,10 @@ Krang save state. The image is centered with narrow side bars.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.3**. Source:
+- Title ID **PPSA99452**, version **1.3.4**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.3](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.3).
-  [Release notes](docs/release-notes-v1.3.3.md).
+  Release: [v1.3.4](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.4).
+  [Release notes](docs/release-notes-v1.3.4.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -128,9 +128,11 @@ Krang save state. The image is centered with narrow side bars.*
   A forced stage-1 Baxter now sets its boss bar and fights while the player is
   in the left extra; scene 1 and scene 8 host clears still pass. The 31 sites
   cover Baxter, Krang body, Tokka, Rahzar, Rocksteady, Bebop and Super
-  Shredder. Metalhead, Slash, Rat King and some variants are not audited yet.
-  On 10.0.0.213 v1.3.2 auto-updated to v1.3.3; a Krang boss state loaded and
-  rendered at 340x224.
+  Shredder. v1.3.4 expands this to 59 audited sites, adding Metalhead, Slash,
+  Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder and bank-2 Shredder
+  branches plus two projectile culls. The thrown-dagger check at `02:8893`
+  still needs a code cave. On 10.0.0.213 v1.3.2 auto-updated to v1.3.3; a
+  Krang boss state loaded and rendered at 340x224.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -207,11 +209,11 @@ Krang save state. The image is centered with narrow side bars.*
   instead of hidden off-screen. Keeping the original spawn/cull behavior is
   deliberate: a wider cull could leave a wave object alive after it drifted
   out of range and lock the camera.
-- Boss player-X checks are signed at the 31 audited branches in v1.3.3. A
-  forced stage-1 Baxter now activates and fights from the left extra. The
-  unlisted bosses (Metalhead, Slash, Rat King), Rocksteady's non-branch
-  midpoint check and some variants are still unpatched; other unsigned checks
-  can still make a boss ignore a player in the extra strip.
+- Boss player-X/own-X checks are signed at the 59 audited branches in v1.3.4.
+  A forced stage-1 Baxter now activates and fights from the left extra. The
+  thrown-dagger check at `02:8893` (which rejects X<0 and X>255 with
+  `AND #$FF00`) and the separate background-Krang controller stay unpatched;
+  they need dedicated range logic rather than a branch-opcode swap.
 - The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
   so it can repeat in the extra strips. This is a known cosmetic issue.
 - Title, cutscenes and scene cards are 4:3 by design.

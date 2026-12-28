@@ -70,9 +70,10 @@ start of a scene from widening the picture before the scene is ready.
     Only scene 8 has a nonzero room-load camera in the story path; its Krang
     room shows the correct left art. The right extra is not specially masked at
     the scene-end camera lock (`$1824` bit `$40`); the stage-1 end lock was
-    checked and contains real tilemap data in its right strip. Since v1.3.3,
-    31 audited boss player-X branches are signed (BCC→BMI / BCS→BPL); unlisted
-    bosses and variants are still untouched.
+    checked and contains real tilemap data in its right strip. Since v1.3.4,
+    59 audited boss player-X/own-X branches are signed (BCC→BMI / BCS→BPL);
+    the thrown-dagger check at 02:8893 and the background Krang controller
+    still need code-cave/range logic.
 - A 32x32 HUD/effects layer (BG3) wraps every 256 pixels and can therefore
   repeat in the extra strips. This is a known cosmetic limit.
 
@@ -117,7 +118,7 @@ about 14% narrower relative to its height than a 4:3 TV showed it. Set
   `ps5_update.c`; the menu polls it. A successful install tries to copy the
   new icon/background DDS files into `/user/appmeta/PPSA99452`; the title
   sandbox normally refuses that, so the loader may need a re-register.
-- **Still game-side open:** some bosses (Metalhead, Slash, Rat King, some
-  variants, Rocksteady midpoint) still have unaudited player-X checks; a
-  full-campaign console run is not automated. The left-edge fix is in v1.3.1
-  and the audited signed boss branches are in v1.3.3.
+- **Still game-side open:** the thrown-dagger check at 02:8893 and background
+  Krang controller need range-gate logic; a full-campaign console run is not
+  automated. The left-edge fix is in v1.3.1 and the 59 signed boss branches
+  are in v1.3.4.

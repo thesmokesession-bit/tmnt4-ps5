@@ -106,11 +106,11 @@ The console 2P attempt used Play Together and the user's explicit approvals:
   passes, so this is not yet a console P2 menu-opener result.
 - Quick Play created temporary `Guest1` and `Guest2` profiles. Deleting them
   returned `user_signed_in`; the room and guest were closed, owner access was
-  cleared, and the virtual/remote pads were released. A cleanup reboot then
-  left the PS5Upload payload loader down, so guest-profile deletion and further
-  console checks still need the jailbreak loader started again. The console was
-  left on its home screen with the title installed; it is not currently
-  reachable through the helper.
+  cleared, and the virtual/remote pads were released. A cleanup reboot removed
+  the temporary guest profiles and left only Booloondanga. The payload loader
+  was down after the reboot; after the user restarted the loader, the console
+  was reachable again, the title remained installed at v1.3.5, and the console
+  was left at home on v1.3.6 after the HUD update.
 
 ## Not achieved
 
@@ -126,8 +126,8 @@ The console 2P attempt used Play Together and the user's explicit approvals:
 - P2 START MENU opening on the console (the host two-pad test passes; the
   Play Together one-time guest did not deliver/trigger L3+Touchpad). Console
   P2 in-game join itself worked through the one-time guest.
-- Guest1/Guest2 profile deletion and console reconnection: pending the user
-  restarting the console's jailbreak loader after the cleanup reboot.
+- Guest1/Guest2 profile deletion was resolved by the cleanup reboot; only
+  Booloondanga remains, and the loader was restarted by the user.
 
 ## Boss player-X branches (v1.3.3, expanded to 59 sites in v1.3.4)
 

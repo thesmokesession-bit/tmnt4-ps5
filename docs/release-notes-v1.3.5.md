@@ -39,9 +39,10 @@ not overlap, and `tmnt_wideplay_apply` succeeds for both N=42 and N=71.
   Start joined in-game with the 2P HUD active. The guest's L3+Touchpad chord
   did not open START MENU (the host two-pad test passes), so the console P2
   menu opener is still unverified. Quick Play created temporary Guest1/Guest2
-  profiles; deleting them returned `user_signed_in`. A cleanup reboot left the
-  PS5Upload payload loader down, so guest-profile deletion could not be
-  confirmed and the console currently needs its jailbreak loader restarted.
+  profiles; deleting them returned `user_signed_in`. A cleanup reboot removed
+  those profiles and left only Booloondanga; the user restarted the loader and
+  the console was reachable again. The title was left at v1.3.5 at that point
+  (then updated to v1.3.6).
 - The 59 boss branch sites are static-audited except for the Baxter A/B; the
   gate test is CPU-level.
 

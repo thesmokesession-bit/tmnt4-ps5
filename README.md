@@ -250,8 +250,8 @@ Krang save state. The image is centered with narrow side bars.*
   P2 and P2 joined in-game with the 2P HUD active. The guest's L3+Touchpad
   chord did not open the menu, so the console P2 menu opener is unverified
   (the host two-pad test passes). Quick Play created temporary Guest1/Guest2
-  profiles; their deletion is pending until the console's loader is restored.
-  See [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
+  profiles; a cleanup reboot removed them, leaving only Booloondanga. See
+  [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.
 - HDR output is not implemented; 4K is a nearest-neighbour upscale of the SDR
   SNES picture. Integer scaling is available for the 398x224 square-pixel wide

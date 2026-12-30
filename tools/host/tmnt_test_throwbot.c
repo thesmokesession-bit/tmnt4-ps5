@@ -143,6 +143,37 @@ static int pick_target(int p1x, int p1y) {
 
 static int gStuck, gRecover, gRecoverCycle;
 static int gLastP1X = -99999, gLastCam = -99999;
+static int gPhaseOffset = 0;
+static int gMainFrame = 0;
+static int gCamStall = 0, gCamLast = -1;
+static int gNudgeFrames = 0, gNudgeMode = 0;
+static long gNudgeCount = 0;
+static uint16_t nudge_pad(int frameNo, int mode) {
+  uint16_t p = 0;
+  switch(mode & 3) {
+    case 0:  /* forward + repeated jumps */
+      p = 1u << BTN_RIGHT;
+      if((gNudgeFrames % 24) < 4) p |= 1u << BTN_B;
+      if((gNudgeFrames % 60) < 2) p |= 1u << BTN_Y;
+      break;
+    case 1:  /* backtrack left, up/down */
+      p = 1u << BTN_LEFT;
+      if(((gNudgeFrames / 40) & 1) == 0) p |= 1u << BTN_UP; else p |= 1u << BTN_DOWN;
+      if((gNudgeFrames % 24) < 2) p |= 1u << BTN_B;
+      break;
+    case 2:  /* forward + vertical sweep */
+      p = 1u << BTN_RIGHT;
+      if((gNudgeFrames / 80) & 1) p |= 1u << BTN_DOWN; else p |= 1u << BTN_UP;
+      if((gNudgeFrames % 30) < 2) p |= 1u << BTN_B;
+      break;
+    default: /* forward attack */
+      p = 1u << BTN_RIGHT;
+      if((frameNo % 4) < 2) p |= 1u << BTN_Y;
+      if((frameNo % 50) < 2) p |= 1u << BTN_B;
+      break;
+  }
+  return p;
+}
 static uint16_t bot_pad(int frameNo) {
   const uint8_t* ram = snes->ram;
   int p1x = rds16(0x0408), p1y = rds16(0x040C);
@@ -150,6 +181,26 @@ static uint16_t bot_pad(int frameNo) {
   uint16_t pad = 0;
   int ti = pick_target(p1x, p1y);
   target_index = ti;
+  int camNow = rd16(0x17A4);
+  if(ti < 0) {
+    if(camNow == gCamLast) gCamStall++; else { gCamStall = 0; gCamLast = camNow; }
+  } else {
+    gCamStall = 0; gCamLast = camNow;
+    if(gNudgeFrames > 0) gNudgeFrames = 0;
+  }
+  if(!shredder_fight() && gNudgeFrames <= 0 && gCamStall >= 1800) {
+    gCamStall = 0;
+    gNudgeCount++;
+    gNudgeMode = (int)(gNudgeCount % 4);
+    gNudgeFrames = 600;
+    gPhaseOffset -= frameNo;       /* next bot frame becomes 1 (fresh phase) */
+    gStuck = 0; gRecover = 0; gRecoverCycle = 0;
+    gLastP1X = -99999; gLastCam = -99999;
+    printf("NUDGE %ld mainf=%d botf=%d mode=%d cam=%04X p1x=%d p1y=%d active=%d\n",
+           gNudgeCount, gMainFrame, frameNo, gNudgeMode, camNow, p1x, p1y, ti);
+    fflush(stdout);
+  }
+  if(gNudgeFrames > 0) { gNudgeFrames--; return nudge_pad(frameNo, gNudgeMode); }
   if(ti < 0) {
     /* No active target.  Walk right to bring the next wave in, but if the
      * player and camera are both stuck, try walking back/left (the wave we
@@ -388,7 +439,8 @@ int main(int argc, char** argv) {
     if(gNoInput) {
       pad1 = 0;
     } else if(playNow) {
-      pad1 = bot_pad(f);
+      gMainFrame = f;
+      pad1 = bot_pad(f + gPhaseOffset);
     } else {
       /* Outside play: tap Start to move past cutscene text / cards.  Do not
        * press it during the select screen's confirmation (boot handled it). */

@@ -233,23 +233,18 @@ Krang save state. The image is centered with narrow side bars.*
 - The game's own slowdown is left as on the SNES; this port does not overclock
   the CPU.
 - The automated console test covers player 1 and scene 1. v1.3.0 adds
-  menu/state/scene-select/rewind coverage on the console. In the host harness
-  a targeted bot cleared scene 1 at both wide widths (the boss bar was
-  captured) and all ten scenes were booted through the scene hook; host 2P
-  joins, independent attacks, the stage-9 two-way room and two-pad menu open
-  were also checked. v1.3.1 restores the scene-8/Krang left background. The
-  full campaign, every boss and 2P on the console are still not automated;
-  the boss branches cover the audited sites but not every boss. The throw-bot
-  host campaign (built before the v1.3.3 branch set) cleared scenes 1–8 from
-  the title and stalled in scene 9; scene 9 clears when started directly. The
-  31-site and 59-site branch builds each cleared scenes 1–5 and then stalled
-  in scene 6. The campaign is route-sensitive; not a full title-start campaign,
-  and not an observed wideplay failure. P2 at turtle select works when 2
-  PLAYERS is chosen on the title menu. On the console, owner access did not
-  give Player 2 a free user; a Play Together One-Time Guest Quick Play seated
-  P2 and P2 joined in-game with the 2P HUD active. The guest's L3+Touchpad
-  chord did not open the menu, so the console P2 menu opener is unverified
-  (the host two-pad test passes). Quick Play created temporary Guest1/Guest2
+  menu/state/scene-select/rewind coverage on the console. The host harness
+  covers the 10-scene start sweep, boss bars, scene-select, a 2P mode, a
+  two-pad menu open, and a full title-start campaign with `--weak --god
+  --keep-p1 --immortal` plus the adaptive stall nudge: it cleared all ten
+  scenes and reached the ending at frame 92,059 on the v1.3.6 code. That is an
+  aided campaign; an unassisted/no-aid full campaign was not attempted. The
+  boss branches cover the audited sites but not every boss. On the console,
+  owner access did not give Player 2 a free user; a Play Together One-Time
+  Guest Quick Play seated P2 and P2 joined in-game with the 2P HUD active. The
+  guest's L3+Touchpad chord did not open the menu, so the console P2 menu
+  opener is unverified (the host two-pad test passes). P2 at turtle select
+  works when 2 PLAYERS is chosen. Quick Play created temporary Guest1/Guest2
   profiles; a cleanup reboot removed them, leaving only Booloondanga. See
   [docs/VALIDATION-host.md](docs/VALIDATION-host.md).
 - Create is a PS5 system button and is not available for remapping.

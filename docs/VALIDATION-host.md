@@ -114,9 +114,8 @@ The console 2P attempt used Play Together and the user's explicit approvals:
 
 ## Not achieved
 
-- Starting at the title and clearing all ten scenes in one automated run. The
-  throw-bot campaign now clears scenes 1–8 and stalls in scene 9 under that
-  route; scene 9 clears when started directly.
+- Starting at the title and clearing all ten scenes **without any aids**. The
+  aided title-start campaign now clears all ten and reaches the ending.
 - Runtime verification of the signed boss branches: only the Baxter sites have
   a live negative-X A/B; the 59-site set includes many static-audited
   candidates. Shredder's thrown-dagger gate at `02:8893` is handled by the
@@ -165,35 +164,37 @@ soldiers are `$0160..$018C`, become grabbable at state `$4E`, and an Attack/Y
 grab sets player state `$28`; the throw auto-plays. Hitting at `$4C/$4D` resets
 the stun, so the bot stops attacking and waits for `$4E`. The title-start run
 `--want 71 --title --frames 250000 --weak --god --keep-p1 --immortal
---stop-ending` then cleared:
+--stop-ending` with the adaptive long-stall nudge cleared:
 
 | Scene | clear frame |
 |---|---:|
-| 1 | 12,833 |
-| 2 | 20,211 |
-| 3 | 28,064 |
-| 4 (Shredder) | 41,982 |
-| 5 | 51,774 |
-| 6 | 59,569 |
-| 7 | 66,779 |
-| 8 | 75,258 |
+| 1 | 10,768 |
+| 2 | 17,514 |
+| 3 | 25,504 |
+| 4 (Shredder) | 38,503 |
+| 5 | 47,374 |
+| 6 | 63,009 |
+| 7 | 70,539 |
+| 8 | 79,058 |
+| 9 | 88,974 |
+| 10 | play ended 91,477; ending `$82=10` at 92,059 |
 
-Scene 9 started at 75,258 and remained stuck at camera `$17A4=0x0770` with one
-object type `$0070`, state 5, HP 1 at X=229; `$1BC8` stayed 0. Starting scene 9
-directly with the weak bot cleared it at 11,747 and the final stage ended at
-13,899, then returned to the title. Starting scene 9 directly without weak
-reached the scene-end camera `$0F80` and boss bar `$74` at 19,363 but did not
-clear within 20,000 frames. This is a campaign-route/state blocker, not a
-generic wideplay failure; the full title-start campaign is 8/10 scenes clear.
-The 8/10 result above used the throwbot built before the v1.3.3 boss branch
-set. A rerun with the 31-site branch set stalled earlier, in scene 6 at camera
-`$0239` with one type-`$0068` enemy, until 84,000 frames. A rerun with the
-59-site branch set also cleared scenes 1–5 and stalled in scene 6, at camera
-`$023F` with no active objects. The campaign is route-sensitive and the branch
-set can change boss behaviour at negative X; the 8/10 result is therefore
-reported as a pre-branch result, not as a final-binary campaign claim. The
+The 59-site branch build stalled at scene 6, camera `$023F`, flags `$4124`,
+with no active objects. An adaptive long-stall nudge (after 1,800 frames
+without camera movement or targets, reset the bot phase and run a 600-frame
+jump/backtrack/vertical/attack pattern) fired three times and broke it; scene
+7 then started at 63,009. The nudge also fired twice in scene 1 without
+blocking progress and is disabled inside the Shredder fight so the throw
+policy stays intact. The harness reports `sceneClears=9` because scene 10 ends
+in the ending state.
+
+This is an **aided** campaign: `--weak` (normal enemies one hit) plus `--god
+--keep-p1 --immortal`; `--weak` is disabled in the Shredder room. P2 remained
+inactive. A no-aid full campaign was not attempted. The earlier 8/10
+pre-branch run and the 31/59-site scene-6 stalls are retained as history; this
+final run used current public code (59 branches + dagger gate + HUD mask). The
 public `tmnt_test_fullcamp` harness remains the no-throw version; the
-throw-policy harness is `tmnt_test_throwbot`.
+throw-policy + nudge harness is `tmnt_test_throwbot`.
 
 All runs kept `wideExtra=71` while in play, with no crash and no wide=0 sample.
 The "god" aid refills P1 only; the earlier generic P1/P2 refill was found to

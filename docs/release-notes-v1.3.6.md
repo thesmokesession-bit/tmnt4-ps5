@@ -26,6 +26,11 @@ city and stage beams instead of wrapped labels.
 
 ## Verification
 
+- Host title-start campaign with the 59 boss branches, dagger gate and HUD
+  mask, plus the throw policy and adaptive long-stall nudge: cleared scenes
+  1–10 in order and reached the ending (`$82=10`) at frame 92,059. This is an
+  aided run (`--weak --god --keep-p1 --immortal`; `--weak` off in the Shredder
+  room). No-aid full campaign was not attempted.
 - Host scene 8/Krang at 340x224 with the 59 boss branches, dagger gate and HUD
   mask: boss bar still first at frame 8,028, clip `-42..298`, `$1BC8=0x98`.
 - The HUD mask removes the side copies while preserving the central 1UP/2UP

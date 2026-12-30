@@ -68,10 +68,10 @@ Krang save state. The image is centered with narrow side bars.*
 
 ## Status
 
-- Title ID **PPSA99452**, version **1.3.5**. Source:
+- Title ID **PPSA99452**, version **1.3.6**. Source:
   [github.com/thesmokesession-bit/tmnt4-ps5](https://github.com/thesmokesession-bit/tmnt4-ps5).
-  Release: [v1.3.5](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.5).
-  [Release notes](docs/release-notes-v1.3.5.md).
+  Release: [v1.3.6](https://github.com/thesmokesession-bit/tmnt4-ps5/releases/tag/v1.3.6).
+  [Release notes](docs/release-notes-v1.3.6.md).
 - v1.1.2 is the v1.1.1 game build plus the new PS5 tile and background art;
   the gameplay patches and verification below are unchanged. Its title
   metadata and home-screen art were installed and registered on the PS5 at
@@ -131,9 +131,9 @@ Krang save state. The image is centered with narrow side bars.*
   Shredder. v1.3.4 expands this to 59 audited sites, adding Metalhead, Slash,
   Rat King, Krang/UFO, Rocksteady, Baxter, Super Shredder and bank-2 Shredder
   branches plus two projectile culls. v1.3.5 adds the 55-byte code cave that
-  range-gates Shredder's thrown dagger (`02:8893`) to the wide clip. On
-  10.0.0.213 v1.3.4 auto-updated to v1.3.5; a Shredder-room state loaded and
-  rendered at 340x224.
+  range-gates Shredder's thrown dagger (`02:8893`) to the wide clip. v1.3.6
+  masks the top BG3 HUD band in the extra columns, removing the repeated and
+  clipped 1UP/2UP status bar; the central HUD is preserved.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A
@@ -214,8 +214,9 @@ Krang save state. The image is centered with narrow side bars.*
   A forced stage-1 Baxter now activates and fights from the left extra. v1.3.5
   range-gates Shredder's thrown dagger at `02:8893` through a bank-5 code cave.
   The separate background-Krang controller at `03:EF9A` remains unpatched.
-- The HUD/effects layer (BG3) is a 32x32 tilemap that wraps every 256 pixels,
-  so it can repeat in the extra strips. This is a known cosmetic issue.
+- The HUD is on a 32x32 BG3 tilemap; v1.3.6 keeps its top 32 rows inside the
+  original 256 pixels so the status bar no longer repeats in the extra strips.
+  Lower BG3 effect rows remain wide.
 - Title, cutscenes and scene cards are 4:3 by design.
 - The 4K picture is a nearest-neighbour upscale of the 224-line SNES image,
   not redrawn 4K art.

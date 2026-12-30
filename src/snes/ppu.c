@@ -384,6 +384,13 @@ static int ppu_getPixel(Ppu* ppu, int x, int y, bool sub, int* r, int* g, int* b
         !ppu->layer[curLayer].subScreenWindowed || !ppu_getWindowState(ppu, curLayer, x)
       );
     }
+    /* TMNT IV's HUD is BG3 and uses a 32x32 tilemap, so its rows wrap every
+     * 256 pixels.  The wide renderer would repeat the status bar into the
+     * extra strips (clipped at the edges).  Keep BG3's top HUD band inside
+     * the original 256-pixel screen; lower BG3 effect rows remain wide. */
+    if(layerActive && ppu->wideExtra > 0 && curLayer == 2 &&
+       (x < 0 || x >= 256) && y >= 1 && y <= 32)
+      layerActive = false;
     if(layerActive) {
       if(curLayer < 4) {
         // bg layer

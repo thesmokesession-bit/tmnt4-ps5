@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.5
+Teenage Mutant Ninja Turtles IV: Turtles in Time - PS5 port (PPSA99452) - v1.3.6
 
 This is a fan homebrew port of the SNES game for the PlayStation 5. It does not
 contain the game. You supply your own USA ROM, placed in the rom/ folder next
@@ -21,6 +21,8 @@ What it does
    Rocksteady, Baxter, Super Shredder, bank-2 Shredder, projectile culls).
  - v1.3.5: range-gates Shredder's thrown dagger (02:8893) with a 55-byte
    bank-5 cave so it accepts the wide extra.
+ - v1.3.6: masks BG3's top HUD band in the extra columns, removing repeated
+   clipped 1UP/2UP copies while keeping the central HUD.
  - One or two players. In play, press Start on a second controller, choose a
    turtle, then press Start again.
  - Original 4:3 pixel shape by default (340x224 wide picture). Set
@@ -122,8 +124,9 @@ Known limits
    A forced stage-1 Baxter now activates and fights from the left extra. v1.3.5
    range-gates the thrown dagger at 02:8893; the background Krang controller at
    03:EF9A remains unpatched.
- - The HUD/effects layer is a 32x32 tilemap that wraps every 256 pixels, so it
-   can repeat in the extra strips. This is a known cosmetic issue.
+ - The HUD's 32x32 BG3 tilemap is kept inside the original 256 pixels for its
+   top 32 rows since v1.3.6; the status bar no longer repeats in the extra
+   strips.
  - Title, cutscenes and scene cards are 4:3.
  - The 4K picture is a nearest-neighbour upscale of the SNES 224-line image,
    not redrawn 4K art.
@@ -138,7 +141,7 @@ Known limits
 
 Files
  - eboot.bin            the title
- - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.5)
+ - sce_sys/param.json   title metadata (title id PPSA99452, v1.3.6)
  - sce_sys/icon0.png    home-screen tile (512x512 PNG)
  - sce_sys/pic0.dds     selection background (3840x2160 BC7 DDS)
  - sce_sys/pic1.dds     launch background (3840x2160 BC7 DDS)

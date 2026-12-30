@@ -75,8 +75,9 @@ start of a scene from widening the picture before the scene is ready.
     Since v1.3.5, Shredder's thrown dagger at 02:8893 is range-gated by a
     55-byte bank-5 cave; the background Krang controller still needs separate
     low-byte logic.
-- A 32x32 HUD/effects layer (BG3) wraps every 256 pixels and can therefore
-  repeat in the extra strips. This is a known cosmetic limit.
+- The HUD's 32x32 BG3 tilemap would wrap every 256 pixels and repeat in the
+  extra strips. Since v1.3.6 its top 32 rows are masked outside 0..255; lower
+  BG3 effect rows remain wide.
 
 ## Aspect options
 

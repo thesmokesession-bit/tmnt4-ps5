@@ -56,6 +56,11 @@ are the game's own Mode-7 city background instead of the former black strip.*
 *The PS5 at 10.0.0.213 showing the same boss room after loading a host save
 state through the START MENU. The left background is present.*
 
+![The wide HUD after the v1.3.6 mask](docs/hud-fix-ps5.png)
+
+*The v1.3.6 HUD on the PS5: the status bar stays at its original 256-pixel
+positions and the wide side strips show the stage instead of wrapped HUD copies.*
+
 ![The v1.3.2 Video page on the PS5](docs/video-menu-v1.3.2.png)
 
 *The new Video page rows: integer scaling and Restart Title, with the applied
@@ -133,7 +138,9 @@ Krang save state. The image is centered with narrow side bars.*
   branches plus two projectile culls. v1.3.5 adds the 55-byte code cave that
   range-gates Shredder's thrown dagger (`02:8893`) to the wide clip. v1.3.6
   masks the top BG3 HUD band in the extra columns, removing the repeated and
-  clipped 1UP/2UP status bar; the central HUD is preserved.
+  clipped 1UP/2UP status bar; the central HUD is preserved. On the PS5, v1.3.5
+  auto-updated to v1.3.6 and a loaded Krang state showed the centered HUD with
+  no repeated side copies.
 - Tested on the base PS5 on firmware 13.60 (ps5upload helper 13.1.40): the
   final **v1.1.1** build selected a 3840x2160 display mode, paced at
   **60.00 fps**, and reached scene 1 at both **340x224** and **398x224**. A

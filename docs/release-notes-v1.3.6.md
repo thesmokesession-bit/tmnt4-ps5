@@ -31,7 +31,13 @@ city and stage beams instead of wrapped labels.
 - The HUD mask removes the side copies while preserving the central 1UP/2UP
   status bar. The title, cutscenes, 4:3 scenes and BG3 rows below the top
   32-pixel band are not masked.
-- PS5 verification: to be filled in by the release run.
+- PS5: v1.3.5 auto-updated to v1.3.6 through the signed updater
+  (24,156,786-byte ZIP; appmeta copy 0/3, loader re-register needed). The
+  restart logged `version 1.3.6`. The N=42 Krang boss state was loaded through
+  slot 1; the 340x224 frame showed the central HUD only, with the city and
+  beams in the side strips: `docs/hud-fix-ps5.png`. The test save was removed,
+  the title re-registered, appmeta reports `01.036.000`, and the console was
+  left at the home screen.
 
 ## Release asset
 
